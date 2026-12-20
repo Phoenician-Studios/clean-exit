@@ -40,6 +40,13 @@ Check the API with `curl localhost:8787/api/v1/health`.
 | `pnpm format`    | Formats with Prettier                             |
 | `pnpm build`     | Builds the web app and dry-runs the Worker bundle |
 
+## Docs
+
+- [System design doc](https://claude.ai/artifact/TDKBX4vL8aZJW9RXKWHBPx): requirements, architecture, data model, API and failure modes (private claude.ai doc)
+- [Confluence space CE](https://studioartemis.atlassian.net/wiki/spaces/CE): overview, decision records and glossary
+- [GLOSSARY.md](GLOSSARY.md): the words we use for the product, in code and in conversation
+- [docs/adr](docs/adr): architecture decision records
+
 ## Working on it
 
 Work is tracked in the Jira project CE. See [CLAUDE.md](CLAUDE.md) for branch, pull request and ticket conventions. They apply to people and coding agents alike.
