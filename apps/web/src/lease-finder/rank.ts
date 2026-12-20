@@ -24,7 +24,10 @@ const VALUE_PATTERNS: Partial<Record<LeaseQuestionKey, RegExp>> = {
   deposit: /\$\s?\d/,
 };
 const VALUE_BONUS = 2;
-/** Shorter than this is a heading, which names a topic but never holds the answer. */
+/**
+ * Shorter than this is a heading, which names a topic but never holds the answer,
+ * unless it contains an answer-shaped value, like "Security deposit: $1,200.00."
+ */
 const MIN_WORDS = 6;
 
 function escape(s: string): string {
@@ -79,7 +82,9 @@ export function rankForQuestion(
   const question = LEASE_QUESTIONS.find((q) => q.key === key);
   if (!question) return [];
   const ranked = sentences
-    .filter((s) => s.text.split(" ").length >= MIN_WORDS)
+    .filter(
+      (s) => s.text.split(" ").length >= MIN_WORDS || (VALUE_PATTERNS[key]?.test(s.text) ?? false),
+    )
     .map((sentence) => ({
       sentence,
       ...scoreSentence(sentence.text, question.finderKeywords, VALUE_PATTERNS[key]),

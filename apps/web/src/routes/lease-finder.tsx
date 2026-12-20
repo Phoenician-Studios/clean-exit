@@ -1,5 +1,5 @@
 import { LEASE_QUESTIONS, type LeaseQuestionKey } from "@clean-exit/shared";
-import { useState, type ChangeEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { extractPdfText } from "../lease-finder/extract";
 import { findAnswers, type Highlight, type LeaseMatch } from "../lease-finder/rank";
 import { splitIntoSentences, type LeaseSentence } from "../lease-finder/sentences";
@@ -30,16 +30,21 @@ type State =
 export function LeaseFinder() {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [selected, setSelected] = useState<Selection | null>(null);
+  // Each pick gets a number. Results from an older pick are dropped.
+  const latestPick = useRef(0);
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    const pick = ++latestPick.current;
+    const isLatest = () => pick === latestPick.current;
     setSelected(null);
     setState({ kind: "reading", fileName: file.name });
     try {
       const { getDocument } = await import("../lease-finder/pdfjs");
       const result = await extractPdfText(new Uint8Array(await file.arrayBuffer()), getDocument);
+      if (!isLatest()) return;
       if (result.kind === "no_text") {
         setState({ kind: "no_text", fileName: file.name });
         return;
@@ -47,7 +52,7 @@ export function LeaseFinder() {
       const sentences = splitIntoSentences(result.pages);
       setState({ kind: "done", fileName: file.name, sentences, matches: findAnswers(sentences) });
     } catch {
-      setState({ kind: "error", fileName: file.name });
+      if (isLatest()) setState({ kind: "error", fileName: file.name });
     }
   }
 
@@ -68,6 +73,7 @@ export function LeaseFinder() {
           type="button"
           className="ml-3 text-sm text-gray-600 underline"
           onClick={() => {
+            latestPick.current++;
             setState({ kind: "idle" });
             setSelected(null);
           }}

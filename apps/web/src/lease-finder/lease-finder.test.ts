@@ -82,6 +82,14 @@ describe("rankForQuestion", () => {
     const matches = rankForQuestion(sentences, "notice_days");
     expect(matches.map((m) => m.sentence.text)).toEqual([clause]);
   });
+
+  it("keeps a short clause that holds the answer", () => {
+    const sentences = splitIntoSentences([
+      "Security deposit: $1,200.00. Rent is due on the first.",
+    ]);
+    const [best] = rankForQuestion(sentences, "deposit");
+    expect(best?.sentence.text).toBe("Security deposit: $1,200.00.");
+  });
 });
 
 describe("splitIntoSentences", () => {
