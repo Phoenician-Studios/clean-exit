@@ -1,8 +1,8 @@
 # The repo is public, and Clean Exit is built as a real product, launched small
 
-Status: the repo half was decided by Clement on 2026-12-20. The product half is proposed and waits for his sign-off.
+Status: accepted. Clement decided both halves on 2026-12-20.
 
-The repo has been public since 2026-12-20, during Phase 0. Clement made it public so GitHub Actions runs free (private repos were blocked by the org's Actions billing) and so the work is visible as it happens, like Storybook Studio. Proposed: Clean Exit is built as a real product, launched small in one state, so launch work stays in scope. That covers the privacy policy and terms (CE-59) and the store listings (CE-57). A product people actually use says more in a portfolio than a demo.
+The repo has been public since 2026-12-20, during Phase 0. Clement made it public so GitHub Actions runs free (private repos were blocked by the org's Actions billing) and so the work is visible as it happens, like Storybook Studio. Clean Exit is built as a real product, launched small in one state, so launch work stays in scope. That covers the privacy policy and terms (CE-59) and the store listings (CE-57). A product people actually use says more in a portfolio than a demo.
 
 There is no open-source licence. A public repo without one is all rights reserved by default: people can read the code but not reuse it. That fits a product. Add a licence later only if a part of it is meant for other developers to use.
 
