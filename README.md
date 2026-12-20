@@ -1,3 +1,45 @@
 # Clean Exit
 
 Helps US renters move out on time and get their full deposit back.
+
+## What's in the repo
+
+One pnpm workspace, all TypeScript:
+
+| Path              | What it is                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| `apps/web`        | React 19 web app (Vite, React Router, TanStack Query, Tailwind). Deployed to Cloudflare Pages.      |
+| `apps/api`        | Hono API on a Cloudflare Worker. Serves `/api/v1/*` and runs background jobs from its cron trigger. |
+| `packages/shared` | Zod schemas and types shared by the web app and the API.                                            |
+
+The API and the web app import request and response shapes from `@clean-exit/shared`, so a change to a shape fails the type check on both sides until they agree.
+
+## Setup
+
+Requirements: Node 22 (see `.nvmrc`) and pnpm 10 (`corepack enable` picks up the pinned version).
+
+```sh
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` starts both apps:
+
+- Web app: http://localhost:5173
+- API: http://localhost:8787 (the web app proxies `/api` to it)
+
+Check the API with `curl localhost:8787/api/v1/health`.
+
+## Commands
+
+| Command          | What it does                                      |
+| ---------------- | ------------------------------------------------- |
+| `pnpm dev`       | Runs the web app and the API together             |
+| `pnpm typecheck` | Type checks every package                         |
+| `pnpm lint`      | Lints the whole repo                              |
+| `pnpm format`    | Formats with Prettier                             |
+| `pnpm build`     | Builds the web app and dry-runs the Worker bundle |
+
+## Working on it
+
+Work is tracked in the Jira project CE. See [CLAUDE.md](CLAUDE.md) for branch, pull request and ticket conventions. They apply to people and coding agents alike.
