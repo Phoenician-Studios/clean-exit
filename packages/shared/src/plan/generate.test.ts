@@ -298,6 +298,14 @@ describe("library tasks added by move facts", () => {
     expect(ids({ new_home_known: false })).not.toContain("ask_about_locks");
   });
 
+  it("marks library tasks optional and core tasks required", () => {
+    const plan = generatePlan(early({ move: { facts: { has_pets: true, new_home_known: true } } }));
+    for (const t of plan) {
+      const isCore = CORE_TASKS.some((c) => c.id === t.templateId);
+      if (t.templateId !== "walkthrough") expect(t.optional, t.templateId).toBe(!isCore);
+    }
+  });
+
   it("asks about pets while applying when the new home isn't known yet", () => {
     const t = task(
       generatePlan(early({ move: { facts: { has_pets: true, new_home_known: false } } })),
@@ -349,6 +357,24 @@ describe("diffPlan", () => {
     const removed = changes.remove.map((t) => t.templateId);
     expect(removed).toContain("pet_moving_day_plan");
     expect(removed).not.toContain("pet_vet_records");
+  });
+
+  it("updates an untouched task whose date source changed even if its date didn't", () => {
+    const notStated = early({
+      answers: [{ question: "notice_days", notStated: true, value: null }],
+    });
+    const rules = [
+      { state: "TX", defaultNoticeDays: 30, defaultNoticeSource: "a 30-day default" },
+      { state: "OK", defaultNoticeDays: 30, defaultNoticeSource: "a 30-day default" },
+    ];
+    const saved = save(generatePlan({ ...notStated, stateRules: rules }));
+    const moved = generatePlan({
+      ...notStated,
+      move: { ...notStated.move, state: "OK" },
+      stateRules: rules,
+    });
+    const changes = diffPlan(saved, moved);
+    expect(changes.update.map((u) => u.task.templateId)).toEqual(["send_notice"]);
   });
 
   it("never touches tasks the renter wrote", () => {

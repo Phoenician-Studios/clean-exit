@@ -177,6 +177,8 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
+const CORE_IDS = new Set<string>(CORE_TASKS.map((t) => t.id));
+
 function draftFrom(t: TaskTemplate): Draft {
   return {
     templateId: t.id,
@@ -186,7 +188,8 @@ function draftFrom(t: TaskTemplate): Draft {
     anchor: t.anchor,
     offsetDays: t.offsetDays,
     dateSource: { kind: "default" },
-    optional: false,
+    // Library Tasks are optional, even when a Rule adds them.
+    optional: !CORE_IDS.has(t.id),
   };
 }
 
@@ -262,6 +265,10 @@ const COMPARED_FIELDS = [
   "optional",
 ] as const;
 
+function sameDateSource(a: DateSource | undefined, b: DateSource): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 /**
  * Compares a saved plan with a freshly generated one. Tasks the Renter touched and
  * tasks they wrote are never updated or removed. Untouched tasks follow the new plan.
@@ -277,7 +284,11 @@ export function diffPlan<T extends SavedTask & Partial<Omit<TaskSpec, "templateI
   for (const spec of generated) {
     const existing = byTemplate.get(spec.templateId);
     if (!existing) changes.add.push(spec);
-    else if (!existing.touched && COMPARED_FIELDS.some((f) => existing[f] !== spec[f])) {
+    else if (
+      !existing.touched &&
+      (COMPARED_FIELDS.some((f) => existing[f] !== spec[f]) ||
+        !sameDateSource(existing.dateSource, spec.dateSource))
+    ) {
       changes.update.push({ task: existing, spec });
     }
   }
