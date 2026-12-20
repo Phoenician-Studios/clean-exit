@@ -1,0 +1,190 @@
+import { LEASE_QUESTIONS, type LeaseQuestionKey } from "@clean-exit/shared";
+import { useState, type ChangeEvent, type ReactNode } from "react";
+import { extractPdfText } from "../lease-finder/extract";
+import { findAnswers, type Highlight, type LeaseMatch } from "../lease-finder/rank";
+import { splitIntoSentences, type LeaseSentence } from "../lease-finder/sentences";
+
+/** A match the Renter chose, by question, since one sentence can answer two questions. */
+interface Selection {
+  question: LeaseQuestionKey;
+  sentence: LeaseSentence;
+}
+
+type State =
+  | { kind: "idle" }
+  | { kind: "reading"; fileName: string }
+  | { kind: "no_text"; fileName: string }
+  | { kind: "error"; fileName: string }
+  | {
+      kind: "done";
+      fileName: string;
+      sentences: LeaseSentence[];
+      matches: Record<LeaseQuestionKey, LeaseMatch[]>;
+    };
+
+/**
+ * The Lease Finder: points the Renter to the sentences in their lease that answer each
+ * Lease Question. The PDF is read in the browser and never sent anywhere. Everything
+ * is held in this component's state, so it's dropped when the Renter leaves.
+ */
+export function LeaseFinder() {
+  const [state, setState] = useState<State>({ kind: "idle" });
+  const [selected, setSelected] = useState<Selection | null>(null);
+
+  async function onFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setSelected(null);
+    setState({ kind: "reading", fileName: file.name });
+    try {
+      const { getDocument } = await import("../lease-finder/pdfjs");
+      const result = await extractPdfText(new Uint8Array(await file.arrayBuffer()), getDocument);
+      if (result.kind === "no_text") {
+        setState({ kind: "no_text", fileName: file.name });
+        return;
+      }
+      const sentences = splitIntoSentences(result.pages);
+      setState({ kind: "done", fileName: file.name, sentences, matches: findAnswers(sentences) });
+    } catch {
+      setState({ kind: "error", fileName: file.name });
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+      <h1 className="text-2xl font-semibold sm:text-3xl">Find it in my lease</h1>
+      <p className="mt-2 max-w-2xl text-gray-700">
+        Choose your lease PDF and we'll point to the sentences that answer each question. Your lease
+        stays on this device. It's never uploaded.
+      </p>
+
+      <label className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md bg-gray-900 px-4 py-2 font-medium text-white focus-within:ring-2 focus-within:ring-offset-2 hover:bg-gray-700">
+        Choose a PDF
+        <input type="file" accept="application/pdf" className="sr-only" onChange={onFile} />
+      </label>
+      {state.kind === "done" && (
+        <button
+          type="button"
+          className="ml-3 text-sm text-gray-600 underline"
+          onClick={() => {
+            setState({ kind: "idle" });
+            setSelected(null);
+          }}
+        >
+          Clear
+        </button>
+      )}
+
+      <div aria-live="polite" className="mt-4">
+        {state.kind === "reading" && <p>Reading {state.fileName}...</p>}
+        {state.kind === "no_text" && (
+          <p className="rounded-md bg-amber-50 p-3 text-amber-900">
+            We couldn't find any text in {state.fileName}. It looks like a scan or a photo. Answer
+            the questions from your paper copy instead. Each question says where to look.
+          </p>
+        )}
+        {state.kind === "error" && (
+          <p className="rounded-md bg-red-50 p-3 text-red-900">
+            We couldn't open {state.fileName}. Check that it's a PDF, or answer the questions from
+            your paper copy.
+          </p>
+        )}
+      </div>
+
+      {state.kind === "done" && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
+          <ol className="space-y-6">
+            {LEASE_QUESTIONS.map((q) => (
+              <li key={q.key}>
+                <h2 className="font-medium">{q.prompt}</h2>
+                {state.matches[q.key].length === 0 ? (
+                  <p className="mt-1 text-sm text-gray-600">Nothing found. {q.hint}</p>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {state.matches[q.key].map((m) => {
+                      const isSelected =
+                        selected?.question === q.key &&
+                        selected.sentence.index === m.sentence.index;
+                      return (
+                        <li key={m.sentence.index}>
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelected({ question: q.key, sentence: m.sentence })}
+                            className="w-full rounded-md border border-gray-200 p-3 text-left text-sm hover:border-gray-400 aria-pressed:border-gray-900"
+                          >
+                            <span className="mb-1 block text-xs text-gray-500">
+                              Page {m.sentence.page}
+                            </span>
+                            <Highlighted text={m.sentence.text} ranges={m.highlights} />
+                          </button>
+                          {isSelected && (
+                            <div className="mt-2 lg:hidden">
+                              <Context sentences={state.sentences} selected={m.sentence} />
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+          <aside className="hidden lg:block">
+            <div className="sticky top-6">
+              {selected ? (
+                <Context sentences={state.sentences} selected={selected.sentence} />
+              ) : (
+                <p className="text-sm text-gray-600">
+                  Choose a match to see it in context in your lease.
+                </p>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function Highlighted({ text, ranges }: { text: string; ranges: Highlight[] }) {
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const r of ranges) {
+    parts.push(text.slice(at, r.start));
+    parts.push(
+      <mark key={r.start} className="rounded bg-yellow-200 px-0.5">
+        {text.slice(r.start, r.end)}
+      </mark>,
+    );
+    at = r.end;
+  }
+  parts.push(text.slice(at));
+  return <span>{parts}</span>;
+}
+
+/** The chosen sentence with the two before and after it on the same page. */
+function Context({ sentences, selected }: { sentences: LeaseSentence[]; selected: LeaseSentence }) {
+  const around = sentences.filter(
+    (s) => s.page === selected.page && Math.abs(s.index - selected.index) <= 2,
+  );
+  return (
+    <section className="rounded-md bg-gray-50 p-4 text-sm leading-relaxed">
+      <h3 className="mb-2 text-xs font-medium text-gray-500">
+        In your lease, page {selected.page}
+      </h3>
+      <p>
+        {around.map((s) => (
+          <span
+            key={s.index}
+            className={s.index === selected.index ? "bg-yellow-100 font-medium" : ""}
+          >
+            {s.text}{" "}
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
