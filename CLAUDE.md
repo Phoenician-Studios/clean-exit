@@ -20,6 +20,11 @@ Statuses: To Do > In Progress > In Code Review > Done.
 - `main` only changes through pull requests. Never push to it directly.
 - No `Co-Authored-By` lines in commit messages.
 
+## Words and decisions
+
+- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Renter, Move, Moving Day, Lease Answers, Provider and so on. Each entry lists words to avoid. In particular, never write Broker, User (for a renter) or Notification (for a Reminder).
+- Decisions that shape the product are recorded in docs/adr. Any change that departs from a recorded decision, or makes a new one of the same weight, adds a new ADR in the same pull request. Never edit an accepted ADR to change its meaning; supersede it with a new one.
+
 ## Code
 
 - Request and response shapes live in `packages/shared` as Zod schemas. The API and the web app both import them. Never redefine a shape locally.
