@@ -32,13 +32,14 @@ Check the API with `curl localhost:8787/api/v1/health`.
 
 ## Commands
 
-| Command          | What it does                                      |
-| ---------------- | ------------------------------------------------- |
-| `pnpm dev`       | Runs the web app and the API together             |
-| `pnpm typecheck` | Type checks every package                         |
-| `pnpm lint`      | Lints the whole repo                              |
-| `pnpm format`    | Formats with Prettier                             |
-| `pnpm build`     | Builds the web app and dry-runs the Worker bundle |
+| Command          | What it does                                               |
+| ---------------- | ---------------------------------------------------------- |
+| `pnpm dev`       | Runs the web app and the API together                      |
+| `pnpm typecheck` | Type checks every package                                  |
+| `pnpm lint`      | Lints the whole repo                                       |
+| `pnpm test`      | Runs unit tests (API tests run inside the Workers runtime) |
+| `pnpm format`    | Formats with Prettier                                      |
+| `pnpm build`     | Builds the web app and dry-runs the Worker bundle          |
 
 ## Working on it
 
