@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clean-exit-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Background jobs run from the scheduled handler every 5 minutes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    // Replaced with the commit SHA by the deploy pipeline.
+    "BUILD_VERSION": "dev",
+  },
+}
