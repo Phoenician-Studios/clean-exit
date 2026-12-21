@@ -31,3 +31,39 @@ Statuses: To Do > In Progress > In Code Review > Done.
 - API routes live under `/api/v1`.
 - Before opening a pull request, run `pnpm typecheck`, `pnpm lint` and `pnpm format:check`.
 - Keep changes to what the ticket asks for. No speculative abstractions.
+
+## Quality bar
+
+Every change meets these, whatever the ticket. If a ticket can't, the pull request says which one and why.
+
+**Layout**
+
+- Group code by feature (`apps/web/src/lease-finder/`, `packages/shared/src/plan/`), not by kind of file.
+- Keep logic out of React components and Hono handlers. Put rules, parsing and ranking in plain functions that can be tested without a browser or a Worker. Components and handlers wire those functions to the screen or the request.
+- One module, one job. Split a file once it does two unrelated things.
+
+**Functionality**
+
+- Every screen handles loading, empty and error states, and works at phone and desktop widths.
+- Every interactive element works with a keyboard and a screen reader: real buttons and labels, visible focus, WCAG AA contrast.
+- Validate input at the edge with the shared Zod schemas. Never trust data from the client.
+- Async work that the Renter can start twice (file picks, form submits) ignores stale results.
+
+**Testing**
+
+- Every pure function has unit tests that cover its branches and edge cases, including "not stated" answers and past dates.
+- Keep tests proportionate: cover the important cases and edge cases with small, representative samples. No huge datasets or long loops in unit tests.
+- A bug fix starts with a test that fails without the fix.
+- API routes are tested in the Workers runtime through `exports.default.fetch`.
+- Never skip, disable or loosen a test to get CI green.
+
+**Observability**
+
+- The API logs one structured JSON line per request, with a request id, the route, the status and the duration. Background jobs log the same for each job they run.
+- Errors are logged with enough context to reproduce them, and are reported to error tracking once CE-27 sets it up.
+- Never log what a Renter wrote or uploaded: lease text, addresses, names, emails or photos. Log ids instead.
+
+**Dependencies and security**
+
+- Add a dependency only when it saves real work, and pin it through the lockfile.
+- Secrets live in `.dev.vars` locally and in Cloudflare when deployed, never in the repo.
