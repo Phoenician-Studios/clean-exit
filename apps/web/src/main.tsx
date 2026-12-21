@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Home } from "./routes/home";
 import { DesignGallery } from "./routes/design";
 import { LeaseFinder } from "./routes/lease-finder";
+import { ScreenSketches } from "./routes/sketches";
 import { themeCss } from "./ui/tokens";
 import "./index.css";
 
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
   // Its own page until the lease questions screen (CE-36) exists to host it.
   { path: "/lease-finder", element: <LeaseFinder /> },
   { path: "/design", element: <DesignGallery /> },
+  { path: "/sketches", element: <ScreenSketches /> },
 ]);
 
 const root = document.getElementById("root");

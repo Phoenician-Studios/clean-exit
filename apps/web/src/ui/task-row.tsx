@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { focusRing } from "./focus";
 
 export interface TaskRowProps {
@@ -9,6 +9,8 @@ export interface TaskRowProps {
   due: string;
   done: boolean;
   onDoneChange: (done: boolean) => void;
+  /** Extra controls under the why line, such as Skip and Snooze. */
+  actions?: ReactNode;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface TaskRowProps {
  * its due date. The why line and date are linked to the checkbox, so a screen
  * reader announces them with it.
  */
-export function TaskRow({ title, why, due, done, onDoneChange }: TaskRowProps) {
+export function TaskRow({ title, why, due, done, onDoneChange, actions }: TaskRowProps) {
   const id = useId();
   return (
     <div className="flex items-start gap-3 rounded-control border border-line bg-surface p-3">
@@ -35,6 +37,7 @@ export function TaskRow({ title, why, due, done, onDoneChange }: TaskRowProps) {
         <p id={`${id}-why`} className="mt-0.5 text-sm text-ink-muted">
           {why}
         </p>
+        {actions && <div className="mt-2 flex flex-wrap gap-2">{actions}</div>}
       </div>
       <p id={`${id}-due`} className="shrink-0 text-sm text-ink-muted">
         {due}

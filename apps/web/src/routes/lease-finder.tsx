@@ -1,7 +1,8 @@
 import { LEASE_QUESTIONS, type LeaseQuestionKey } from "@clean-exit/shared";
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { extractPdfText } from "../lease-finder/extract";
-import { findAnswers, type Highlight, type LeaseMatch } from "../lease-finder/rank";
+import { Highlighted } from "../lease-finder/highlighted";
+import { findAnswers, type LeaseMatch } from "../lease-finder/rank";
 import { splitIntoSentences, type LeaseSentence } from "../lease-finder/sentences";
 import { Banner, Button, buttonClass, focusRing } from "../ui";
 
@@ -156,22 +157,6 @@ export function LeaseFinder() {
       )}
     </main>
   );
-}
-
-function Highlighted({ text, ranges }: { text: string; ranges: Highlight[] }) {
-  const parts: ReactNode[] = [];
-  let at = 0;
-  for (const r of ranges) {
-    parts.push(text.slice(at, r.start));
-    parts.push(
-      <mark key={r.start} className="rounded bg-highlight px-0.5 text-ink">
-        {text.slice(r.start, r.end)}
-      </mark>,
-    );
-    at = r.end;
-  }
-  parts.push(text.slice(at));
-  return <span>{parts}</span>;
 }
 
 /** The chosen sentence with the two before and after it on the same page. */
