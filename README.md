@@ -51,6 +51,10 @@ Check the API with `curl localhost:8787/api/v1/health`.
 
 Run one kind in the web app with `pnpm --filter @clean-exit/web exec vitest run --project component` (or `--project unit`).
 
+## Logs
+
+The API writes one JSON line per request (request id, method, route pattern, status, duration) and one per cron run. Every response carries an `x-request-id` header that matches its log line, and error responses include it in the body. Use the helpers in `apps/api/src/observability/` for any new logging, and never log what a Renter wrote or uploaded.
+
 ## Docs
 
 - [System design doc](https://claude.ai/artifact/TDKBX4vL8aZJW9RXKWHBPx): requirements, architecture, data model, API and failure modes (private claude.ai doc)
