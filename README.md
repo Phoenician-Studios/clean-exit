@@ -2,6 +2,8 @@
 
 Helps US renters move out on time and get their full deposit back.
 
+Status: early development, not live yet. The code is public to read. There is no open-source licence, so all rights are reserved (see [ADR 0008](docs/adr/0008-public-repo-real-product.md)).
+
 ## What's in the repo
 
 One pnpm workspace, all TypeScript:
