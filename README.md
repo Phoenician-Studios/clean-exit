@@ -47,6 +47,8 @@ Check the API with `curl localhost:8787/api/v1/health`.
 
 Colours, type, spacing and radius are design tokens. Colour values live in `apps/web/src/ui/tokens.ts`, and a unit test checks every text and control pairing against WCAG AA in the light and dark themes. Shared components (button, text field, checkbox, task row, card, banner, dialog, empty state, toast) are in `apps/web/src/ui/`. Run `pnpm dev` and open http://localhost:5173/design to see them all at phone and desktop widths in either theme.
 
+The core screens (Onboarding, Lease questions, Today, Plan, Deposit) are sketched at http://localhost:5173/sketches, built from those components with sample data. Pick a screen and a state (with data, empty, loading, offline, error) to see its phone and desktop layouts side by side. The sketches live in `apps/web/src/sketches/` and are the starting point for each feature's real screen.
+
 ## Tests
 
 - **Unit tests** (`*.test.ts`) cover plain functions. In the web app they run in Node.

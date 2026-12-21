@@ -146,6 +146,21 @@ describe("TaskRow", () => {
     await user.click(checkbox);
     expect(onDoneChange).toHaveBeenCalledWith(true);
   });
+  it("shows extra actions, such as Skip, after the why line", () => {
+    render(
+      <TaskRow
+        title="Send notice"
+        why="Your lease requires 60 days' notice."
+        due="Due Fri, Mar 6"
+        done={false}
+        onDoneChange={() => {}}
+        actions={<Button variant="quiet">Skip</Button>}
+      />,
+    );
+    const why = screen.getByText("Your lease requires 60 days' notice.");
+    const skip = screen.getByRole("button", { name: "Skip" });
+    expect(why.compareDocumentPosition(skip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });
 
 describe("Banner", () => {
