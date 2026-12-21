@@ -4,8 +4,10 @@
  * variables, and index.css maps those variables to Tailwind utilities
  * (bg-canvas, text-ink, border-line-strong and so on).
  *
- * The look is calm and plain: warm neutrals, one teal accent, and colour used
- * only for meaning (success, warning, danger), never as the only signal.
+ * The look is warm and bright: cream neutrals, a teal accent for actions, and
+ * four spot colours (sky, violet, sun, coral) that give each Phase of a Move its
+ * own colour and brighten icons and cards. Colour is never the only signal: a
+ * Phase is always named in words, and status still has an icon and a label.
  */
 
 export const COLOR_NAMES = [
@@ -28,6 +30,20 @@ export const COLOR_NAMES = [
   "danger-soft",
   "focus", // keyboard focus outline
   "highlight", // matched words in the lease finder
+  // Spot colours. The plain name is a fill for on-<name> text or icons; the soft
+  // shade is a background for ink text.
+  "sky",
+  "on-sky",
+  "sky-soft",
+  "violet",
+  "on-violet",
+  "violet-soft",
+  "sun",
+  "on-sun",
+  "sun-soft",
+  "coral",
+  "on-coral",
+  "coral-soft",
 ] as const;
 
 export type ColorName = (typeof COLOR_NAMES)[number];
@@ -36,13 +52,13 @@ export type ThemeName = "light" | "dark";
 
 export const THEMES: Record<ThemeName, Theme> = {
   light: {
-    canvas: "#f6f7f5",
+    canvas: "#faf6f0",
     surface: "#ffffff",
-    "surface-muted": "#edf0ed",
-    ink: "#1b2420",
-    "ink-muted": "#4d5a54",
-    line: "#dde3df",
-    "line-strong": "#77857e",
+    "surface-muted": "#f3ede4",
+    ink: "#1f1b16",
+    "ink-muted": "#5c544a",
+    line: "#e8e0d4",
+    "line-strong": "#857a6c",
     accent: "#0d6b5b",
     "on-accent": "#ffffff",
     "accent-soft": "#dcefe8",
@@ -55,15 +71,27 @@ export const THEMES: Record<ThemeName, Theme> = {
     "danger-soft": "#fbe6e3",
     focus: "#2456c4",
     highlight: "#fde68a",
+    sky: "#1f6fd1",
+    "on-sky": "#ffffff",
+    "sky-soft": "#e3eefc",
+    violet: "#6d4bd8",
+    "on-violet": "#ffffff",
+    "violet-soft": "#ece6fd",
+    sun: "#f2a900",
+    "on-sun": "#2a1d00",
+    "sun-soft": "#fdf1d2",
+    coral: "#c8325a",
+    "on-coral": "#ffffff",
+    "coral-soft": "#fce4ea",
   },
   dark: {
-    canvas: "#101513",
-    surface: "#18201d",
-    "surface-muted": "#222b27",
-    ink: "#e5ebe8",
-    "ink-muted": "#a5b2ac",
-    line: "#2e3a35",
-    "line-strong": "#71817a",
+    canvas: "#14110e",
+    surface: "#1d1915",
+    "surface-muted": "#28231d",
+    ink: "#efe9e1",
+    "ink-muted": "#b3a99c",
+    line: "#352f28",
+    "line-strong": "#7f7568",
     accent: "#5cc6ae",
     "on-accent": "#0a1f1a",
     "accent-soft": "#16372f",
@@ -76,6 +104,18 @@ export const THEMES: Record<ThemeName, Theme> = {
     "danger-soft": "#3a1915",
     focus: "#8db5ff",
     highlight: "#5e4f12",
+    sky: "#6aa8ff",
+    "on-sky": "#0a1a33",
+    "sky-soft": "#16263d",
+    violet: "#a993ff",
+    "on-violet": "#1a1036",
+    "violet-soft": "#251d42",
+    sun: "#f5c04a",
+    "on-sun": "#2a1d00",
+    "sun-soft": "#3a2c0e",
+    coral: "#ff8aa3",
+    "on-coral": "#3a0a16",
+    "coral-soft": "#3d1822",
   },
 };
 

@@ -2,7 +2,16 @@ import { LEASE_QUESTIONS, type LeaseQuestionKey } from "@clean-exit/shared";
 import { useId, useState } from "react";
 import { Highlighted } from "../lease-finder/highlighted";
 import { rankForQuestion } from "../lease-finder/rank";
-import { Banner, Button, Card, Checkbox, focusRing, TextField } from "../ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Checkbox,
+  focusRing,
+  TextField,
+  TONE_CLASSES,
+  type Tone,
+} from "../ui";
 import { SAMPLE_LEASE_SENTENCES } from "./fixtures";
 import { Screen } from "./screen";
 import { ErrorState, LoadingState, OfflineBanner, type SketchState } from "./states";
@@ -71,6 +80,8 @@ export function LeaseQuestionsSketch({ state }: { state: SketchState }) {
         {LEASE_QUESTIONS.map((q, i) => (
           <li key={q.key}>
             <QuestionCard
+              number={i + 1}
+              tone={QUESTION_TONES[i % QUESTION_TONES.length] ?? "accent"}
               question={q}
               draft={
                 drafts[q.key] ?? { value: q.answerType === "checklist" ? [] : "", notStated: false }
@@ -85,12 +96,19 @@ export function LeaseQuestionsSketch({ state }: { state: SketchState }) {
   );
 }
 
+/** Each question's number sits on a colour, cycling through the spot colours. */
+const QUESTION_TONES: readonly Tone[] = ["sky", "violet", "sun", "coral"];
+
 function QuestionCard({
+  number,
+  tone,
   question: q,
   draft,
   onChange,
   finderOpen,
 }: {
+  number: number;
+  tone: Tone;
   question: Question;
   draft: Draft;
   onChange: (d: Draft) => void;
@@ -102,7 +120,16 @@ function QuestionCard({
   return (
     <Card className="h-full">
       <fieldset>
-        <legend className="text-base font-semibold">{q.prompt}</legend>
+        <legend className="flex items-start gap-3 text-base font-semibold">
+          {/* The list already numbers the questions for a screen reader. */}
+          <span
+            aria-hidden="true"
+            className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm ${TONE_CLASSES[tone].solid}`}
+          >
+            {number}
+          </span>
+          <span className="pt-0.5">{q.prompt}</span>
+        </legend>
         <p className="mt-1 text-sm text-ink-muted">{q.hint}</p>
         <div className="mt-3">
           <AnswerInput question={q} draft={draft} onChange={onChange} />

@@ -13,6 +13,7 @@ import {
   type SketchTask,
   type TaskOrigin,
 } from "./model";
+import { PhaseBadge } from "./phase";
 import { Screen, useSamplePlan } from "./screen";
 import { ErrorState, LoadingState, OfflineBanner, type SketchState } from "./states";
 
@@ -32,6 +33,7 @@ export function PlanSketch({ state }: { state: SketchState }) {
       <Screen title="Your plan">
         <EmptyState
           icon={ListChecks}
+          tone="violet"
           title="Your plan appears once you set up your move"
           action={<Button>Set up my move</Button>}
         >
@@ -145,7 +147,10 @@ function ReadyPlan({ offline }: { offline: boolean }) {
       ) : (
         groups.map((group) => (
           <section key={group.label} aria-label={group.label}>
-            <h3 className="mb-3 text-lg font-semibold">{group.label}</h3>
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h3 className="text-lg font-semibold">{group.label}</h3>
+              <PhaseBadge phase={group.phase} />
+            </div>
             <ul className="space-y-3">
               {group.tasks.map((t) => (
                 <li key={t.id}>

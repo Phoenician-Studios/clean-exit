@@ -1,18 +1,20 @@
 import { daysBetween } from "@clean-exit/shared";
-import { BellRing, Home } from "lucide-react";
+import { BellRing, CircleAlert, Home, PiggyBank } from "lucide-react";
 import { useId } from "react";
-import { Button, Card, EmptyState, TaskRow } from "../ui";
+import { Button, Card, EmptyState, TaskRow, TONE_CLASSES } from "../ui";
 import { DEPOSIT_RETURN_DAYS, MOVING_DAY, SAMPLE_DEPOSIT, SKETCH_TODAY } from "./fixtures";
 import {
   countdownLabel,
   formatDate,
   formatDue,
   formatMoney,
+  PHASE_TONES,
   phaseFor,
   todayTasks,
   type SketchTask,
   type TaskStatus,
 } from "./model";
+import { PhaseTrack } from "./phase";
 import { Screen, useSamplePlan } from "./screen";
 import { ErrorState, LoadingState, OfflineBanner, type SketchState } from "./states";
 
@@ -26,6 +28,7 @@ export function TodaySketch({ state }: { state: SketchState }) {
       <Screen title="Today">
         <EmptyState
           icon={Home}
+          tone="coral"
           title="Set up your move to get your plan"
           action={<Button>Set up my move</Button>}
         >
@@ -54,7 +57,7 @@ export function TodaySketch({ state }: { state: SketchState }) {
           <div className="grid gap-6 @3xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <TaskLists tasks={plan.tasks} onStatus={plan.setStatus} />
             <div className="space-y-6">
-              <Card title="Deposit">
+              <Card title="Deposit" icon={PiggyBank} tone="sun">
                 <p className="text-2xl font-semibold">
                   {SAMPLE_DEPOSIT.amountCents === null
                     ? "Amount not stated"
@@ -65,13 +68,10 @@ export function TodaySketch({ state }: { state: SketchState }) {
                   keys on {formatDate(MOVING_DAY)}.
                 </p>
               </Card>
-              <Card title="Reminders">
-                <div className="flex items-start gap-3">
-                  <BellRing aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
-                  <p className="text-sm">
-                    Get an email the day before each task is due, and a short summary every Monday.
-                  </p>
-                </div>
+              <Card title="Reminders" icon={BellRing} tone="sky">
+                <p className="text-sm">
+                  Get an email the day before each task is due, and a short summary every Monday.
+                </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Button>Turn on reminders</Button>
                   <Button variant="quiet">Not now</Button>
@@ -85,13 +85,16 @@ export function TodaySketch({ state }: { state: SketchState }) {
   );
 }
 
+/** The countdown, in the colour of the current Phase. */
 function Countdown({ daysLeft }: { daysLeft: number }) {
+  const phase = phaseFor(daysLeft);
   return (
-    <div className="rounded-card bg-accent p-6 text-on-accent">
-      <p className="text-3xl font-semibold @3xl:text-4xl">{countdownLabel(daysLeft)}</p>
-      <p className="mt-1">
-        Moving Day is {formatDate(MOVING_DAY)}. Phase: {phaseFor(daysLeft)}.
-      </p>
+    <div className={`space-y-4 rounded-card p-6 ${TONE_CLASSES[PHASE_TONES[phase]].solid}`}>
+      <div>
+        <p className="text-3xl font-semibold @3xl:text-4xl">{countdownLabel(daysLeft)}</p>
+        <p className="mt-1">Moving Day is {formatDate(MOVING_DAY)}.</p>
+      </div>
+      <PhaseTrack phase={phase} />
     </div>
   );
 }
@@ -121,7 +124,11 @@ function TaskLists({
     <div className="space-y-6">
       {overdue.length > 0 && (
         <section aria-labelledby={`${id}-overdue`}>
-          <h3 id={`${id}-overdue`} className="mb-3 text-lg font-semibold">
+          <h3
+            id={`${id}-overdue`}
+            className="mb-3 flex items-center gap-2 text-lg font-semibold text-danger"
+          >
+            <CircleAlert aria-hidden="true" className="size-5" />
             Overdue
           </h3>
           <ul className="space-y-3">{overdue.map(row)}</ul>

@@ -1,4 +1,5 @@
 import { addDays, daysBetween, type TaskSpec } from "@clean-exit/shared";
+import type { Tone } from "../ui";
 
 /**
  * The rules behind the screen sketches: countdowns, phases, grouping and deposit
@@ -20,6 +21,24 @@ export interface SketchTask extends Pick<TaskSpec, "title" | "why" | "dueDate" |
 
 /** The Phase names from GLOSSARY.md, derived from the days left until Moving Day. */
 export type Phase = "Planning" | "Packing" | "Moving week" | "Moving day" | "Settling in";
+
+/** Every Phase, in the order a Move goes through them. */
+export const PHASES: readonly Phase[] = [
+  "Planning",
+  "Packing",
+  "Moving week",
+  "Moving day",
+  "Settling in",
+];
+
+/** Each Phase has its own colour, so the Renter can tell where they are at a glance. */
+export const PHASE_TONES: Record<Phase, Tone> = {
+  Planning: "sky",
+  Packing: "violet",
+  "Moving week": "sun",
+  "Moving day": "coral",
+  "Settling in": "accent",
+};
 
 /** More than four weeks out is Planning; the last week before Moving Day is Moving week. */
 export function phaseFor(daysLeft: number): Phase {
@@ -86,6 +105,8 @@ export function snoozedDate(dueDate: string, today: string, days: number): strin
 
 export interface WeekGroup {
   label: string;
+  /** The Phase the week starts in, from its earliest Task. */
+  phase: Phase;
   tasks: SketchTask[];
 }
 
@@ -104,7 +125,12 @@ export function groupByWeek(tasks: readonly SketchTask[], movingDay: string): We
     const label = weekLabel(task.dueDate, movingDay);
     groups.set(label, [...(groups.get(label) ?? []), task]);
   }
-  return [...groups].map(([label, grouped]) => ({ label, tasks: grouped }));
+  return [...groups].map(([label, grouped]) => ({
+    label,
+    // Every group has at least one Task, and they're sorted, so [0] is the earliest.
+    phase: phaseFor(daysBetween(grouped[0]!.dueDate, movingDay)),
+    tasks: grouped,
+  }));
 }
 
 /** Tasks from the chosen origins. An empty choice means no filter. */

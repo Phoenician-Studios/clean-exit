@@ -45,7 +45,7 @@ Check the API with `curl localhost:8787/api/v1/health`.
 
 ## Design system
 
-Colours, type, spacing and radius are design tokens. Colour values live in `apps/web/src/ui/tokens.ts`, and a unit test checks every text and control pairing against WCAG AA in the light and dark themes. Shared components (button, text field, checkbox, task row, card, banner, dialog, empty state, toast) are in `apps/web/src/ui/`. Run `pnpm dev` and open http://localhost:5173/design to see them all at phone and desktop widths in either theme.
+Colours, type, spacing and radius are design tokens. Colour values live in `apps/web/src/ui/tokens.ts`, and a unit test checks every text and control pairing against WCAG AA in the light and dark themes. Besides the teal accent for actions there are four spot colours (sky, violet, sun, coral). `apps/web/src/ui/tone.ts` gives each one a solid look (a fill with `on-<tone>` text) and a soft look (a tint with ink text); each Phase of a Move has its own tone, and cards and empty states show their icon on a tile of colour. Shared components (button, text field, checkbox, task row, card, banner, dialog, empty state, toast) are in `apps/web/src/ui/`. Run `pnpm dev` and open http://localhost:5173/design to see them all at phone and desktop widths in either theme.
 
 The core screens (Onboarding, Lease questions, Today, Plan, Deposit) are sketched at http://localhost:5173/sketches, built from those components with sample data. Pick a screen and a state (with data, empty, loading, offline, error) to see its phone and desktop layouts side by side. The sketches live in `apps/web/src/sketches/` and are the starting point for each feature's real screen.
 

@@ -1,4 +1,4 @@
-import { Inbox } from "lucide-react";
+import { Inbox, PiggyBank } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   Banner,
@@ -10,6 +10,8 @@ import {
   focusRing,
   TaskRow,
   TextField,
+  TONE_CLASSES,
+  TONES,
   ToastProvider,
   useToast,
   type ThemeName,
@@ -88,6 +90,21 @@ function Examples() {
 
   return (
     <>
+      <Example name="Tones">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {TONES.map((tone) => (
+            <li key={tone} className="overflow-hidden rounded-control border border-line">
+              <span className={`block px-3 py-4 text-sm font-medium ${TONE_CLASSES[tone].solid}`}>
+                {tone}
+              </span>
+              <span className={`block px-3 py-2 text-sm ${TONE_CLASSES[tone].soft}`}>
+                {tone}-soft
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Example>
+
       <Example name="Buttons">
         <div className="flex flex-wrap gap-3">
           <Button>Send notice</Button>
@@ -129,9 +146,14 @@ function Examples() {
       </Example>
 
       <Example name="Card">
-        <Card title="Deposit">
-          <p className="text-sm text-ink-muted">$1,200 due back by April 30.</p>
-        </Card>
+        <div className="space-y-3">
+          <Card title="Deposit" icon={PiggyBank} tone="sun">
+            <p className="text-sm text-ink-muted">$1,200 due back by April 30.</p>
+          </Card>
+          <Card title="Notes">
+            <p className="text-sm text-ink-muted">A card without an icon.</p>
+          </Card>
+        </div>
       </Example>
 
       <Example name="Banners">
