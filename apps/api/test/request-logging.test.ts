@@ -46,6 +46,20 @@ describe("request logging on the Worker", () => {
     expect(lines[0]?.durationMs).toEqual(expect.any(Number));
   });
 
+  it.each(["/", "/favicon.ico"])("logs requests outside /api/v1 too, such as %s", async (path) => {
+    const res = await exports.default.fetch(`http://localhost${path}`);
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get("x-request-id")).toBeTruthy();
+    expect(loggedLines()).toEqual([
+      expect.objectContaining({
+        msg: "request",
+        status: 404,
+        requestId: res.headers.get("x-request-id"),
+      }),
+    ]);
+  });
+
   it("uses the cf-ray header as the request id and ignores a client's own id", async () => {
     const res = await exports.default.fetch(
       new Request("http://localhost/api/v1/health", {
