@@ -34,14 +34,22 @@ Check the API with `curl localhost:8787/api/v1/health`.
 
 ## Commands
 
-| Command          | What it does                                               |
-| ---------------- | ---------------------------------------------------------- |
-| `pnpm dev`       | Runs the web app and the API together                      |
-| `pnpm typecheck` | Type checks every package                                  |
-| `pnpm lint`      | Lints the whole repo                                       |
-| `pnpm test`      | Runs unit tests (API tests run inside the Workers runtime) |
-| `pnpm format`    | Formats with Prettier                                      |
-| `pnpm build`     | Builds the web app and dry-runs the Worker bundle          |
+| Command          | What it does                                              |
+| ---------------- | --------------------------------------------------------- |
+| `pnpm dev`       | Runs the web app and the API together                     |
+| `pnpm typecheck` | Type checks every package                                 |
+| `pnpm lint`      | Lints the whole repo                                      |
+| `pnpm test`      | Runs all tests (API tests run inside the Workers runtime) |
+| `pnpm format`    | Formats with Prettier                                     |
+| `pnpm build`     | Builds the web app and dry-runs the Worker bundle         |
+
+## Tests
+
+- **Unit tests** (`*.test.ts`) cover plain functions. In the web app they run in Node.
+- **Component tests** (`apps/web/src/**/*.test.tsx`) render React screens in jsdom with React Testing Library. Find elements the way a Renter would, by role, label or text, and finish with `axeViolations(container)` from `apps/web/src/test/axe.ts` to catch accessibility problems. Colour contrast can't be measured in jsdom, so the end-to-end tests check it.
+- **API tests** (`apps/api/test`) run inside the Workers runtime and call the Worker through `exports.default.fetch`.
+
+Run one kind in the web app with `pnpm --filter @clean-exit/web exec vitest run --project component` (or `--project unit`).
 
 ## Docs
 

@@ -55,6 +55,7 @@ Every change meets these, whatever the ticket. If a ticket can't, the pull reque
 - Keep unit tests proportionate: cover the important cases and edge cases with small, representative samples, with no giant local datasets or long loops. Larger data in a test database is fine within the provider's free tier limits.
 - A bug fix starts with a test that fails without the fix.
 - API routes are tested in the Workers runtime through `exports.default.fetch`.
+- Every screen has component tests (`*.test.tsx`, React Testing Library) for its loading, empty, error and success states, and each ends with an `axeViolations` check. See README.md, Tests.
 - Never skip, disable or loosen a test to get CI green.
 
 **Observability**
