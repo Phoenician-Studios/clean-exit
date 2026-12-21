@@ -59,7 +59,7 @@ describe("Today sketch", () => {
   it("shows the countdown, the overdue task and the next three", () => {
     render(<TodaySketch state="ready" />);
     expect(screen.getByText("26 days until Moving Day")).toBeTruthy();
-    expect(screen.getByText(/Phase: Packing/)).toBeTruthy();
+    expect(screen.getByText("Phase 2 of 5: Packing")).toBeTruthy();
 
     const overdue = screen.getByRole("region", { name: "Overdue" });
     expect(within(overdue).getAllByRole("checkbox")).toHaveLength(1);
@@ -101,6 +101,14 @@ describe("Plan sketch", () => {
       const [whyId] = (box.getAttribute("aria-describedby") ?? "").split(" ");
       expect(document.getElementById(whyId!)?.textContent?.trim()).not.toBe("");
     }
+  });
+
+  it("names the Phase of every week next to its heading", () => {
+    render(<PlanSketch state="ready" />);
+    const week = screen.getByRole("region", { name: "Moving week" });
+    expect(within(week).getByText("Moving week", { selector: "span" })).toBeTruthy();
+    const early = screen.getByRole("region", { name: "3 weeks before Moving Day" });
+    expect(within(early).getByText("Packing")).toBeTruthy();
   });
 
   it("filters by where tasks came from", async () => {

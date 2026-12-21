@@ -37,6 +37,15 @@ const TEXT_PAIRS: [ColorName, ColorName][] = [
   ["warning", "warning-soft"],
   ["danger", "danger-soft"],
   ["danger", "surface"],
+  ["danger", "canvas"],
+  ["on-sky", "sky"],
+  ["on-violet", "violet"],
+  ["on-sun", "sun"],
+  ["on-coral", "coral"],
+  ["ink", "sky-soft"],
+  ["ink", "violet-soft"],
+  ["ink", "sun-soft"],
+  ["ink", "coral-soft"],
 ];
 
 const NON_TEXT_PAIRS: [ColorName, ColorName][] = [

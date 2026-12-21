@@ -1,4 +1,4 @@
-import { Clock, FileText } from "lucide-react";
+import { Clock, FileText, PiggyBank, Receipt } from "lucide-react";
 import { useId, useState } from "react";
 import { Banner, Button, Card, EmptyState, focusRing, TextField } from "../ui";
 import { DEPOSIT_RETURN_DAYS, DEPOSIT_TODAY, SAMPLE_DEPOSIT } from "./fixtures";
@@ -26,7 +26,11 @@ export function DepositSketch({ state }: { state: SketchState }) {
   if (state === "empty") {
     return (
       <Screen title="Your deposit">
-        <EmptyState icon={Clock} title="The deposit clock starts when you hand back the keys">
+        <EmptyState
+          icon={Clock}
+          tone="sun"
+          title="The deposit clock starts when you hand back the keys"
+        >
           Once you've moved out, mark the keys returned and we'll count down the{" "}
           {DEPOSIT_RETURN_DAYS} days your landlord has to return your deposit.
         </EmptyState>
@@ -71,7 +75,7 @@ function ReadyDeposit({ offline }: { offline: boolean }) {
         </OfflineBanner>
       )}
       <div className="grid gap-6 @3xl:grid-cols-2">
-        <Card title="Deposit">
+        <Card title="Deposit" icon={PiggyBank} tone="sun">
           <p className="text-3xl font-semibold">
             {SAMPLE_DEPOSIT.amountCents === null
               ? "Amount not stated"
@@ -82,7 +86,7 @@ function ReadyDeposit({ offline }: { offline: boolean }) {
           </div>
         </Card>
 
-        <Card title="What came back?">
+        <Card title="What came back?" icon={Receipt} tone="sky">
           <fieldset>
             <legend className="sr-only">What came back?</legend>
             {OUTCOMES.map((o) => (
@@ -113,14 +117,11 @@ function ReadyDeposit({ offline }: { offline: boolean }) {
       </div>
 
       {(status.kind === "partial" || status.kind === "late") && (
-        <Card title="Ask for the rest">
-          <div className="flex items-start gap-3">
-            <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
-            <p className="text-sm">
-              We'll write a letter asking your landlord for what they owe, with your move-out photos
-              and the date you gave your forwarding address. You review it before it goes.
-            </p>
-          </div>
+        <Card title="Ask for the rest" icon={FileText} tone="coral">
+          <p className="text-sm">
+            We'll write a letter asking your landlord for what they owe, with your move-out photos
+            and the date you gave your forwarding address. You review it before it goes.
+          </p>
           <Button className="mt-4">Write my demand letter</Button>
         </Card>
       )}

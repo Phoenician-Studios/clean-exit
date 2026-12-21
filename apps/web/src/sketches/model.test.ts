@@ -7,6 +7,8 @@ import {
   formatMoney,
   groupByWeek,
   parseDollars,
+  PHASE_TONES,
+  PHASES,
   phaseFor,
   snoozedDate,
   todayTasks,
@@ -40,6 +42,13 @@ describe("phaseFor", () => {
     [-1, "Settling in"],
   ] as const)("%i days left is %s", (days, phase) => {
     expect(phaseFor(days)).toBe(phase);
+  });
+});
+
+describe("PHASE_TONES", () => {
+  it("gives every Phase its own colour", () => {
+    const tones = PHASES.map((p) => PHASE_TONES[p]);
+    expect(new Set(tones).size).toBe(PHASES.length);
   });
 });
 
@@ -124,6 +133,24 @@ describe("groupByWeek", () => {
     expect(groups.map((g) => [g.label, g.tasks.map((t) => t.id)])).toEqual([
       ["2 weeks before Moving Day", ["a"]],
       ["Moving week", ["b", "c"]],
+    ]);
+  });
+
+  it("gives each week the Phase of its earliest task", () => {
+    const groups = groupByWeek(
+      [
+        task("plan", "2027-05-01"),
+        task("pack", "2027-06-10"),
+        task("day", "2027-06-28"),
+        task("after", "2027-07-02"),
+      ],
+      movingDay,
+    );
+    expect(groups.map((g) => [g.label, g.phase])).toEqual([
+      ["8 weeks before Moving Day", "Planning"],
+      ["2 weeks before Moving Day", "Packing"],
+      ["Moving week", "Moving day"],
+      ["After Moving Day", "Settling in"],
     ]);
   });
 

@@ -1,10 +1,11 @@
 import { useId, useState } from "react";
-import { Button, Checkbox, focusRing, TextField } from "../ui";
+import { Button, Checkbox, focusRing, TextField, TONE_CLASSES, type Tone } from "../ui";
 import { MOVING_DAY } from "./fixtures";
 import { Screen } from "./screen";
 import { ErrorState, OfflineBanner, type SketchState } from "./states";
 
 const STEPS = ["Old home", "Moving Day", "New home"] as const;
+const STEP_TONES: readonly Tone[] = ["sky", "violet", "coral"];
 
 interface Answers {
   street: string;
@@ -49,8 +50,12 @@ export function OnboardingSketch({ state }: { state: SketchState }) {
           <li
             key={name}
             aria-current={i === step ? "step" : undefined}
-            className={`flex-1 border-t-4 pt-2 ${i <= step ? "border-accent font-medium" : "border-line text-ink-muted"}`}
+            className={`flex-1 ${i <= step ? "font-medium" : "text-ink-muted"}`}
           >
+            <span
+              aria-hidden="true"
+              className={`mb-2 block h-1 rounded-full ${i <= step ? TONE_CLASSES[STEP_TONES[i] ?? "accent"].fill : "bg-line"}`}
+            />
             <span className="sr-only">Step {i + 1}: </span>
             {name}
             {i < step && <span className="sr-only"> (done)</span>}

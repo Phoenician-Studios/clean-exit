@@ -10,6 +10,7 @@ import {
   Button,
   Checkbox,
   Dialog,
+  Card,
   EmptyState,
   TaskRow,
   TextField,
@@ -37,6 +38,7 @@ describe("component gallery", () => {
     for (const frame of ["Phone, 390 px", "Desktop"]) {
       const region = screen.getByRole("region", { name: frame });
       for (const name of [
+        "Tones",
         "Buttons",
         "Text field",
         "Checkbox",
@@ -167,6 +169,19 @@ describe("Banner", () => {
   it("states its tone in words as well as colour", () => {
     render(<Banner tone="danger">We couldn't save.</Banner>);
     expect(screen.getByText(/problem:/i)).toBeTruthy();
+  });
+});
+
+describe("Card", () => {
+  it("shows its icon as decoration beside the title", () => {
+    const { container } = render(
+      <Card title="Deposit" icon={Inbox} tone="sun">
+        $1,200
+      </Card>,
+    );
+    expect(screen.getByRole("heading", { name: "Deposit" })).toBeTruthy();
+    const tile = container.querySelector("span[aria-hidden='true']");
+    expect(tile?.className).toContain("bg-sun");
   });
 });
 
