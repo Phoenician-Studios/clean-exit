@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens. Colour values live in src/ui/tokens.ts (so the contrast test can
+ * check them) and are set as --ce-* variables at startup. This maps them to
+ * Tailwind utilities: bg-canvas, text-ink, border-line-strong, outline-focus...
+ * Spacing uses Tailwind's 4px scale.
+ */
+@theme inline {
+  --color-canvas: var(--ce-canvas);
+  --color-surface: var(--ce-surface);
+  --color-surface-muted: var(--ce-surface-muted);
+  --color-ink: var(--ce-ink);
+  --color-ink-muted: var(--ce-ink-muted);
+  --color-line: var(--ce-line);
+  --color-line-strong: var(--ce-line-strong);
+  --color-accent: var(--ce-accent);
+  --color-on-accent: var(--ce-on-accent);
+  --color-accent-soft: var(--ce-accent-soft);
+  --color-success: var(--ce-success);
+  --color-success-soft: var(--ce-success-soft);
+  --color-warning: var(--ce-warning);
+  --color-warning-soft: var(--ce-warning-soft);
+  --color-danger: var(--ce-danger);
+  --color-on-danger: var(--ce-on-danger);
+  --color-danger-soft: var(--ce-danger-soft);
+  --color-focus: var(--ce-focus);
+  --color-highlight: var(--ce-highlight);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+}
