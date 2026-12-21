@@ -28,7 +28,7 @@ describe("component gallery", () => {
     const { container } = render(<DesignGallery />);
     await user.click(screen.getByRole("radio", { name: theme }));
 
-    expect(container.querySelector("main")?.getAttribute("data-theme")).toBe(theme);
+    expect(container.firstElementChild?.getAttribute("data-theme")).toBe(theme);
     expect(await axeViolations(container)).toEqual([]);
   });
 
@@ -222,6 +222,17 @@ describe("Toast", () => {
 
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByText("Task marked done")).toBeNull();
+  });
+
+  it("shows in the gallery's chosen theme", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<DesignGallery />);
+    await user.click(screen.getByRole("radio", { name: "dark" }));
+    await user.click(screen.getAllByRole("button", { name: "Show toast" })[0]!);
+
+    const toast = within(screen.getByRole("status")).getByText("Task marked done");
+    expect(toast.closest("[data-theme]")).toBe(container.firstElementChild);
+    expect(container.firstElementChild?.getAttribute("data-theme")).toBe("dark");
   });
 
   it("goes away on its own after a few seconds", () => {

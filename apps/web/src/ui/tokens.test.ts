@@ -45,6 +45,7 @@ const NON_TEXT_PAIRS: [ColorName, ColorName][] = [
   ["focus", "canvas"],
   ["focus", "surface"],
   ["accent", "surface"],
+  ["canvas", "ink"], // focus outline on the toast, which uses ink as its background
 ];
 
 describe.each(["light", "dark"] as ThemeName[])("%s theme", (name) => {

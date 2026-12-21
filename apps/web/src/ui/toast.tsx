@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { focusRing } from "./focus";
 
 interface Toast {
   id: number;
@@ -73,7 +72,9 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        className={`inline-flex size-11 items-center justify-center rounded-control ${focusRing}`}
+        // The toast is dark on light (and light on dark), so its focus outline uses the
+        // canvas colour, which contrasts with the toast's ink background.
+        className="inline-flex size-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
       >
         <X aria-hidden="true" className="size-4" />
         <span className="sr-only">Dismiss</span>

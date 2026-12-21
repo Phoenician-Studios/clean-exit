@@ -23,41 +23,44 @@ export function DesignGallery() {
   const [theme, setTheme] = useState<ThemeName>("light");
 
   return (
-    <ToastProvider>
-      <main data-theme={theme} className="min-h-screen bg-canvas p-4 text-ink sm:p-6">
-        <h1 className="text-2xl font-semibold sm:text-3xl">Clean Exit components</h1>
-        <p className="mt-2 max-w-2xl text-ink-muted">
-          Every shared component at phone and desktop widths. Colours come from the design tokens in
-          src/ui/tokens.ts.
-        </p>
+    // The theme sits above the ToastProvider, so toasts preview in the chosen theme too.
+    <div data-theme={theme}>
+      <ToastProvider>
+        <main className="min-h-screen bg-canvas p-4 text-ink sm:p-6">
+          <h1 className="text-2xl font-semibold sm:text-3xl">Clean Exit components</h1>
+          <p className="mt-2 max-w-2xl text-ink-muted">
+            Every shared component at phone and desktop widths. Colours come from the design tokens
+            in src/ui/tokens.ts.
+          </p>
 
-        <fieldset className="mt-4 flex gap-4">
-          <legend className="mb-1 text-sm font-medium">Theme</legend>
-          {(["light", "dark"] as const).map((t) => (
-            <label key={t} className="flex min-h-11 items-center gap-2 capitalize">
-              <input
-                type="radio"
-                name="theme"
-                value={t}
-                checked={theme === t}
-                onChange={() => setTheme(t)}
-                className={`size-5 accent-accent ${focusRing}`}
-              />
-              {t}
-            </label>
-          ))}
-        </fieldset>
+          <fieldset className="mt-4 flex gap-4">
+            <legend className="mb-1 text-sm font-medium">Theme</legend>
+            {(["light", "dark"] as const).map((t) => (
+              <label key={t} className="flex min-h-11 items-center gap-2 capitalize">
+                <input
+                  type="radio"
+                  name="theme"
+                  value={t}
+                  checked={theme === t}
+                  onChange={() => setTheme(t)}
+                  className={`size-5 accent-accent ${focusRing}`}
+                />
+                {t}
+              </label>
+            ))}
+          </fieldset>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-[390px_1fr]">
-          <Frame label="Phone, 390 px" className="w-full max-w-[390px]">
-            <Examples />
-          </Frame>
-          <Frame label="Desktop" className="hidden min-w-0 xl:block">
-            <Examples />
-          </Frame>
-        </div>
-      </main>
-    </ToastProvider>
+          <div className="mt-6 grid gap-6 xl:grid-cols-[390px_1fr]">
+            <Frame label="Phone, 390 px" className="w-full max-w-[390px]">
+              <Examples />
+            </Frame>
+            <Frame label="Desktop" className="hidden min-w-0 xl:block">
+              <Examples />
+            </Frame>
+          </div>
+        </main>
+      </ToastProvider>
+    </div>
   );
 }
 
