@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { extractPdfText } from "../lease-finder/extract";
 import { findAnswers, type Highlight, type LeaseMatch } from "../lease-finder/rank";
 import { splitIntoSentences, type LeaseSentence } from "../lease-finder/sentences";
+import { Banner, Button, buttonClass, focusRing } from "../ui";
 
 /** A match the Renter chose, by question, since one sentence can answer two questions. */
 interface Selection {
@@ -59,19 +60,21 @@ export function LeaseFinder() {
   return (
     <main className="mx-auto max-w-5xl p-4 sm:p-6">
       <h1 className="text-2xl font-semibold sm:text-3xl">Find it in my lease</h1>
-      <p className="mt-2 max-w-2xl text-gray-700">
+      <p className="mt-2 max-w-2xl text-ink-muted">
         Choose your lease PDF and we'll point to the sentences that answer each question. Your lease
         stays on this device. It's never uploaded.
       </p>
 
-      <label className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md bg-gray-900 px-4 py-2 font-medium text-white focus-within:ring-2 focus-within:ring-offset-2 hover:bg-gray-700">
+      <label
+        className={`mt-4 cursor-pointer ${buttonClass("primary")} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus`}
+      >
         Choose a PDF
         <input type="file" accept="application/pdf" className="sr-only" onChange={onFile} />
       </label>
       {state.kind === "done" && (
-        <button
-          type="button"
-          className="ml-3 text-sm text-gray-600 underline"
+        <Button
+          variant="quiet"
+          className="ml-3"
           onClick={() => {
             latestPick.current++;
             setState({ kind: "idle" });
@@ -79,22 +82,22 @@ export function LeaseFinder() {
           }}
         >
           Clear
-        </button>
+        </Button>
       )}
 
       <div aria-live="polite" className="mt-4">
         {state.kind === "reading" && <p>Reading {state.fileName}...</p>}
         {state.kind === "no_text" && (
-          <p className="rounded-md bg-amber-50 p-3 text-amber-900">
+          <Banner tone="warning">
             We couldn't find any text in {state.fileName}. It looks like a scan or a photo. Answer
             the questions from your paper copy instead. Each question says where to look.
-          </p>
+          </Banner>
         )}
         {state.kind === "error" && (
-          <p className="rounded-md bg-red-50 p-3 text-red-900">
+          <Banner tone="danger">
             We couldn't open {state.fileName}. Check that it's a PDF, or answer the questions from
             your paper copy.
-          </p>
+          </Banner>
         )}
       </div>
 
@@ -105,7 +108,7 @@ export function LeaseFinder() {
               <li key={q.key}>
                 <h2 className="font-medium">{q.prompt}</h2>
                 {state.matches[q.key].length === 0 ? (
-                  <p className="mt-1 text-sm text-gray-600">Nothing found. {q.hint}</p>
+                  <p className="mt-1 text-sm text-ink-muted">Nothing found. {q.hint}</p>
                 ) : (
                   <ul className="mt-2 space-y-2">
                     {state.matches[q.key].map((m) => {
@@ -118,9 +121,9 @@ export function LeaseFinder() {
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => setSelected({ question: q.key, sentence: m.sentence })}
-                            className="w-full rounded-md border border-gray-200 p-3 text-left text-sm hover:border-gray-400 aria-pressed:border-gray-900"
+                            className={`w-full rounded-control border border-line bg-surface p-3 text-left text-sm hover:border-line-strong aria-pressed:border-accent aria-pressed:bg-accent-soft ${focusRing}`}
                           >
-                            <span className="mb-1 block text-xs text-gray-500">
+                            <span className="mb-1 block text-xs text-ink-muted">
                               Page {m.sentence.page}
                             </span>
                             <Highlighted text={m.sentence.text} ranges={m.highlights} />
@@ -143,7 +146,7 @@ export function LeaseFinder() {
               {selected ? (
                 <Context sentences={state.sentences} selected={selected.sentence} />
               ) : (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-ink-muted">
                   Choose a match to see it in context in your lease.
                 </p>
               )}
@@ -161,7 +164,7 @@ function Highlighted({ text, ranges }: { text: string; ranges: Highlight[] }) {
   for (const r of ranges) {
     parts.push(text.slice(at, r.start));
     parts.push(
-      <mark key={r.start} className="rounded bg-yellow-200 px-0.5">
+      <mark key={r.start} className="rounded bg-highlight px-0.5 text-ink">
         {text.slice(r.start, r.end)}
       </mark>,
     );
@@ -177,15 +180,15 @@ function Context({ sentences, selected }: { sentences: LeaseSentence[]; selected
     (s) => s.page === selected.page && Math.abs(s.index - selected.index) <= 2,
   );
   return (
-    <section className="rounded-md bg-gray-50 p-4 text-sm leading-relaxed">
-      <h3 className="mb-2 text-xs font-medium text-gray-500">
+    <section className="rounded-card bg-surface-muted p-4 text-sm leading-relaxed">
+      <h3 className="mb-2 text-xs font-medium text-ink-muted">
         In your lease, page {selected.page}
       </h3>
       <p>
         {around.map((s) => (
           <span
             key={s.index}
-            className={s.index === selected.index ? "bg-yellow-100 font-medium" : ""}
+            className={s.index === selected.index ? "bg-highlight font-medium" : ""}
           >
             {s.text}{" "}
           </span>

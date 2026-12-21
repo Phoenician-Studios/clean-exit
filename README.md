@@ -43,6 +43,10 @@ Check the API with `curl localhost:8787/api/v1/health`.
 | `pnpm format`    | Formats with Prettier                                     |
 | `pnpm build`     | Builds the web app and dry-runs the Worker bundle         |
 
+## Design system
+
+Colours, type, spacing and radius are design tokens. Colour values live in `apps/web/src/ui/tokens.ts`, and a unit test checks every text and control pairing against WCAG AA in the light and dark themes. Shared components (button, text field, checkbox, task row, card, banner, dialog, empty state, toast) are in `apps/web/src/ui/`. Run `pnpm dev` and open http://localhost:5173/design to see them all at phone and desktop widths in either theme.
+
 ## Tests
 
 - **Unit tests** (`*.test.ts`) cover plain functions. In the web app they run in Node.

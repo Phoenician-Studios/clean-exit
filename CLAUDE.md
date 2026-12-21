@@ -41,6 +41,7 @@ Every change meets these, whatever the ticket. If a ticket can't, the pull reque
 - Group code by feature (`apps/web/src/lease-finder/`, `packages/shared/src/plan/`), not by kind of file.
 - Keep logic out of React components and Hono handlers. Put rules, parsing and ranking in plain functions that can be tested without a browser or a Worker. Components and handlers wire those functions to the screen or the request.
 - One module, one job. Split a file once it does two unrelated things.
+- Screens are built from the shared components in `apps/web/src/ui/` and the token utilities (`bg-surface`, `text-ink`...). No raw colour classes or hex values in screens; add a token, and a contrast check for it, instead.
 
 **Functionality**
 

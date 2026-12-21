@@ -3,14 +3,22 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Home } from "./routes/home";
+import { DesignGallery } from "./routes/design";
 import { LeaseFinder } from "./routes/lease-finder";
+import { themeCss } from "./ui/tokens";
 import "./index.css";
+
+// Colour tokens become CSS variables before the first render. See src/ui/tokens.ts.
+const themeStyle = document.createElement("style");
+themeStyle.textContent = themeCss();
+document.head.append(themeStyle);
 
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   { path: "/", element: <Home /> },
   // Its own page until the lease questions screen (CE-36) exists to host it.
   { path: "/lease-finder", element: <LeaseFinder /> },
+  { path: "/design", element: <DesignGallery /> },
 ]);
 
 const root = document.getElementById("root");
