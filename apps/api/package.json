@@ -7,15 +7,21 @@
     "dev": "wrangler dev --port 8787",
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:seed": "wrangler d1 execute DB --local --file ../../packages/shared/seeds/state-facts.sql && wrangler d1 execute DB --local --file seeds/dev-renter.sql",
+    "db:reset": "node -e \"require('node:fs').rmSync('.wrangler/state/v3/d1', { recursive: true, force: true })\" && pnpm db:migrate && pnpm db:seed"
   },
   "dependencies": {
     "@clean-exit/shared": "workspace:*",
+    "drizzle-orm": "~0.45.4",
     "hono": "^5.0.3"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.0",
     "@cloudflare/workers-types": "^5.20261217.1",
+    "drizzle-kit": "~0.31.11",
     "typescript": "~6.0.3",
     "vitest": "~4.1.12",
     "wrangler": "^4.176.0"
