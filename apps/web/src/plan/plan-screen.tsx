@@ -1,17 +1,17 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ListChecks, LogIn } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { Banner, Button, EmptyState } from "../ui";
+import { useQuery } from "@tanstack/react-query";
+import { ListChecks } from "lucide-react";
+import type { ReactNode } from "react";
+import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { fetchMoves, fetchPlan, signInAsTestRenter } from "./api";
-import { currentMove } from "./model";
+import { useCurrentMove } from "../move/use-current-move";
+import { EmptyState, LoadFailed, LoadingState } from "../ui";
+import { fetchPlan } from "./api";
 import { PlanView } from "./plan-view";
 import { planQueryKey, useTaskChanges } from "./use-task-changes";
 
 /** The Plan screen: loads the Renter's current Move and shows its Plan. */
 export function PlanScreen() {
-  const moves = useQuery({ queryKey: ["moves"], queryFn: fetchMoves });
-  const move = moves.data ? currentMove(moves.data.moves) : undefined;
+  const { moves, move } = useCurrentMove();
   const plan = useQuery({
     queryKey: planQueryKey(move?.id ?? ""),
     queryFn: () => fetchPlan(move!.id),
@@ -21,18 +21,15 @@ export function PlanScreen() {
 
   let content: ReactNode;
   if (isSignedOut(moves.error) || isSignedOut(plan.error)) {
-    content = <SignedOut onSignedIn={() => moves.refetch()} />;
+    content = <SignedOut what="your plan" />;
   } else if (moves.isError || plan.isError) {
     content = (
-      <LoadFailed
-        onRetry={() => {
-          if (moves.isError) void moves.refetch();
-          else void plan.refetch();
-        }}
-      />
+      <LoadFailed onRetry={() => void (moves.isError ? moves.refetch() : plan.refetch())}>
+        We couldn't load your plan. Check your connection and try again.
+      </LoadFailed>
     );
   } else if (moves.isPending || (move && plan.isPending)) {
-    content = <Loading />;
+    content = <LoadingState what="your plan" />;
   } else if (!move) {
     content = (
       <EmptyState
@@ -66,73 +63,5 @@ export function PlanScreen() {
       <h1 className="text-2xl font-semibold md:text-3xl">Your plan</h1>
       {content}
     </main>
-  );
-}
-
-/** Placeholder blocks while the Plan loads, announced once as a status. */
-function Loading() {
-  return (
-    <div role="status" aria-busy="true" className="space-y-3">
-      <span className="sr-only">Loading your plan</span>
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          aria-hidden="true"
-          className="h-16 rounded-control bg-surface-muted motion-safe:animate-pulse"
-        />
-      ))}
-    </div>
-  );
-}
-
-function LoadFailed({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div role="alert">
-      <Banner
-        tone="danger"
-        action={
-          <Button variant="secondary" onClick={onRetry}>
-            Try again
-          </Button>
-        }
-      >
-        We couldn't load your plan. Check your connection and try again.
-      </Banner>
-    </div>
-  );
-}
-
-/**
- * Nobody is signed in. Real sign-in arrives with CE-32; until then, local development can
- * sign in as the seeded Renter.
- */
-function SignedOut({ onSignedIn }: { onSignedIn: () => void }) {
-  const queryClient = useQueryClient();
-  const [failed, setFailed] = useState(false);
-
-  async function signIn() {
-    try {
-      await signInAsTestRenter();
-      queryClient.removeQueries({ queryKey: ["plan"] });
-      onSignedIn();
-    } catch {
-      setFailed(true);
-    }
-  }
-
-  return (
-    <EmptyState
-      icon={LogIn}
-      title="Sign in to see your plan"
-      action={
-        import.meta.env.DEV ? (
-          <Button onClick={() => void signIn()}>Sign in as the test Renter</Button>
-        ) : undefined
-      }
-    >
-      {failed
-        ? "Test sign-in didn't work. Run pnpm db:reset so the test Renter exists."
-        : "Your plan is saved to your account."}
-    </EmptyState>
   );
 }

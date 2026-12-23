@@ -9,11 +9,13 @@ export default defineConfig({
   fullyParallel: false,
   reporter: "list",
   use: { baseURL: "http://localhost:5173", trace: "off" },
+  // Tests tagged @phone or @desktop cover a layout that only exists at that size.
   projects: [
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] }, grepInvert: /@desktop/ },
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      grepInvert: /@phone/,
     },
   ],
   webServer: {

@@ -8,6 +8,7 @@ const TABLES = [
   "home",
   "job",
   "lease_answer",
+  "lease_terms_change",
   "move",
   "photo",
   "reminder",

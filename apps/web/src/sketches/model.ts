@@ -4,7 +4,7 @@ import { plural } from "../ui/format";
 // Rules the real screens share now live with them. Re-exported so the sketches keep one import.
 export { PHASES, PHASE_TONES, phaseFor, type Phase } from "../move/phase";
 export { filterByOrigin, groupByWeek, weekLabel, type WeekGroup } from "../plan/model";
-export { formatDate, formatDue, plural } from "../ui/format";
+export { formatDate, formatDue, formatMoney, parseDollars, plural } from "../ui/format";
 
 /**
  * The rules behind the screen sketches: countdowns, phases, grouping and deposit
@@ -51,22 +51,6 @@ export function todayTasks(
 /** The new due date after a snooze. An overdue Task is snoozed from today, not from its old date. */
 export function snoozedDate(dueDate: string, today: string, days: number): string {
   return addDays(dueDate < today ? today : dueDate, days);
-}
-
-const MONEY_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
-export function formatMoney(cents: number): string {
-  return MONEY_FORMAT.format(cents / 100);
-}
-
-/**
- * Dollars as the Renter typed them ("850", "$1,200.50") in cents, or null when it
- * isn't an amount.
- */
-export function parseDollars(text: string): number | null {
-  const cleaned = text.trim().replace(/^\$/, "").replace(/,/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
-  return Math.round(Number(cleaned) * 100);
 }
 
 export interface DepositCase {

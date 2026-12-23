@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError, isSignedOut, retryUnlessSignedOut } from "./api";
-import { changeTask, fetchMoves } from "./plan/api";
+import { fetchMoves } from "./move/api";
+import { changeTask } from "./plan/api";
 
 afterEach(() => {
   vi.unstubAllGlobals();
