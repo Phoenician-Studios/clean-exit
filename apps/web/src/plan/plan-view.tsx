@@ -7,6 +7,7 @@ import { plural } from "../ui/format";
 import { filterByOrigin, groupByWeek, progress, splitOverdue } from "./model";
 import { PlanTaskItem } from "./plan-task";
 import { SkipDialog, SnoozeDialog } from "./task-dialogs";
+import { useRenterToday } from "./use-renter-today";
 
 const ORIGIN_LABELS: Record<TaskOrigin, string> = {
   core: "Core",
@@ -17,7 +18,6 @@ const ORIGIN_LABELS: Record<TaskOrigin, string> = {
 
 export interface PlanViewProps {
   plan: PlanResponse;
-  today: string;
   saving: ReadonlySet<string>;
   saveFailed: boolean;
   onDismissFailure: () => void;
@@ -25,18 +25,12 @@ export interface PlanViewProps {
 }
 
 /** A loaded Plan: overdue Tasks first, then every Task grouped by week, with a filter. */
-export function PlanView({
-  plan,
-  today,
-  saving,
-  saveFailed,
-  onDismissFailure,
-  onChange,
-}: PlanViewProps) {
+export function PlanView({ plan, saving, saveFailed, onDismissFailure, onChange }: PlanViewProps) {
   const [origins, setOrigins] = useState<ReadonlySet<TaskOrigin>>(new Set());
   const [skipping, setSkipping] = useState<PlanTask | null>(null);
   const [snoozing, setSnoozing] = useState<PlanTask | null>(null);
   const filterId = useId();
+  const today = useRenterToday(plan.timeZone);
 
   const { done, total } = progress(plan.tasks);
   const { overdue, rest } = splitOverdue(filterByOrigin(plan.tasks, origins), today);

@@ -26,6 +26,11 @@ export type PlanTask = z.infer<typeof PlanTask>;
 export const PlanResponse = z.object({
   moveId: z.string(),
   movingDay: IsoDate,
+  /**
+   * The Renter's IANA time zone. "Today", and so what is overdue and how early a Task can be
+   * snoozed to, is the date there, on the screen and in the API alike.
+   */
+  timeZone: z.string(),
   tasks: z.array(PlanTask),
 });
 export type PlanResponse = z.infer<typeof PlanResponse>;

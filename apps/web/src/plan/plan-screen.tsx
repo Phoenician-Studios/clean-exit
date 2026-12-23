@@ -4,13 +4,12 @@ import { useState, type ReactNode } from "react";
 import { Banner, Button, EmptyState } from "../ui";
 import { isSignedOut } from "../api";
 import { fetchMoves, fetchPlan, signInAsTestRenter } from "./api";
-import { currentMove, localToday } from "./model";
+import { currentMove } from "./model";
 import { PlanView } from "./plan-view";
 import { planQueryKey, useTaskChanges } from "./use-task-changes";
 
 /** The Plan screen: loads the Renter's current Move and shows its Plan. */
 export function PlanScreen() {
-  const [today] = useState(() => localToday());
   const moves = useQuery({ queryKey: ["moves"], queryFn: fetchMoves });
   const move = moves.data ? currentMove(moves.data.moves) : undefined;
   const plan = useQuery({
@@ -54,7 +53,6 @@ export function PlanScreen() {
     content = (
       <PlanView
         plan={changes.withPending(plan.data)}
-        today={today}
         saving={changes.saving}
         saveFailed={changes.failed}
         onDismissFailure={changes.dismissFailure}

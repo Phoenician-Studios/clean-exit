@@ -55,12 +55,6 @@ export function filterByOrigin<T extends { origin: TaskOrigin }>(
   return origins.size === 0 ? [...tasks] : tasks.filter((t) => origins.has(t.origin));
 }
 
-/** Today's date where the Renter is, as YYYY-MM-DD, from the device's clock and time zone. */
-export function localToday(now: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /** Open or snoozed: still something to do. */
 export function isOpen(task: Pick<PlanTask, "status">): boolean {
   return task.status === "open" || task.status === "snoozed";

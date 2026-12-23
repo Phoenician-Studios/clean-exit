@@ -30,8 +30,9 @@ export const planRoutes = new Hono<SignedInEnv>()
   .get("/moves/:moveId/tasks", requireRenter(), async (c) => {
     const db = database(c.env.DB);
     const owned = await db
-      .select({ id: move.id, movingDay: move.movingDay })
+      .select({ id: move.id, movingDay: move.movingDay, timeZone: renter.timeZone })
       .from(move)
+      .innerJoin(renter, eq(renter.id, move.renterId))
       .where(and(eq(move.id, c.req.param("moveId")), eq(move.renterId, c.get("renterId"))))
       .get();
     if (!owned) return apiError(c, 404, "not_found");
@@ -41,7 +42,12 @@ export const planRoutes = new Hono<SignedInEnv>()
       .from(task)
       .where(eq(task.moveId, owned.id))
       .orderBy(asc(task.dueDate), asc(task.title));
-    const body: PlanResponse = { moveId: owned.id, movingDay: owned.movingDay, tasks };
+    const body: PlanResponse = {
+      moveId: owned.id,
+      movingDay: owned.movingDay,
+      timeZone: owned.timeZone,
+      tasks,
+    };
     return c.json(body);
   })
   .patch("/tasks/:taskId", requireRenter(), async (c) => {

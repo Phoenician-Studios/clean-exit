@@ -66,11 +66,12 @@ describe("GET /api/v1/moves", () => {
 });
 
 describe("GET /api/v1/moves/:id/tasks", () => {
-  it("returns the seeded Plan with Moving Day and every Task's why line", async () => {
+  it("returns the seeded Plan with Moving Day, the Renter's time zone and every Task's why line", async () => {
     const res = await request("/moves/seed-move/tasks", cookie);
     expect(res.status).toBe(200);
     const body = PlanResponse.parse(await res.json());
     expect(body.movingDay).toBe(addDays(seedToday(), 45));
+    expect(body.timeZone).toBe("America/Chicago");
     expect(body.tasks).toHaveLength(11);
     expect(body.tasks.every((t) => t.why.length > 0)).toBe(true);
     const dates = body.tasks.map((t) => t.dueDate);

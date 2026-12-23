@@ -4,7 +4,6 @@ import {
   currentMove,
   dueLabel,
   isOpen,
-  localToday,
   progress,
   splitOverdue,
   suggestedSnoozeDate,
@@ -16,13 +15,6 @@ const TODAY = "2027-03-01";
 function task(id: string, dueDate: string, status: PlanTask["status"] = "open") {
   return { id, dueDate, status };
 }
-
-describe("localToday", () => {
-  it("uses the device's local date", () => {
-    expect(localToday(new Date(2027, 0, 5, 23, 59))).toBe("2027-01-05");
-    expect(localToday(new Date(2027, 11, 31, 0, 0))).toBe("2027-12-31");
-  });
-});
 
 describe("isOpen", () => {
   it("counts open and snoozed Tasks as still to do", () => {

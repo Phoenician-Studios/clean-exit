@@ -1,13 +1,13 @@
 import type { PlanResponse, PlanTask } from "@clean-exit/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "../test/axe";
 import { PlanScreen } from "./plan-screen";
 
-// The screen reads today from the device clock. Only Date is faked, so timers still run.
-const NOW = new Date(2027, 2, 1, 12, 0);
+// Noon on 1 March in the Renter's time zone. Only Date is faked, so timers still run.
+const NOW = new Date("2027-03-01T18:00:00Z");
 
 function task(overrides: Partial<PlanTask> & Pick<PlanTask, "id" | "title" | "dueDate">) {
   return {
@@ -25,6 +25,7 @@ function task(overrides: Partial<PlanTask> & Pick<PlanTask, "id" | "title" | "du
 const PLAN: PlanResponse = {
   moveId: "move-1",
   movingDay: "2027-03-20",
+  timeZone: "America/Chicago",
   tasks: [
     task({
       id: "notice",
@@ -211,6 +212,26 @@ describe("Plan screen", () => {
     expect(screen.getByText(/^Snoozed\. Due/)).toBeTruthy();
     expect(screen.getByText("Your reason: Vet emails them")).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("counts today in the Renter's time zone, not the device's", async () => {
+    // 10 PM on 1 March in Chicago is already 2 March in UTC and further east.
+    vi.setSystemTime(new Date("2027-03-02T04:00:00Z"));
+    mockApi({ "GET /api/v1/moves": movesOk, "GET /api/v1/moves/move-1/tasks": planOk });
+    renderScreen();
+    const overdue = await screen.findByRole("region", { name: "Overdue" });
+    expect(within(overdue).getByText("Overdue by 4 days")).toBeTruthy();
+  });
+
+  it("moves on to the next day when the screen stays open past midnight", async () => {
+    mockApi({ "GET /api/v1/moves": movesOk, "GET /api/v1/moves/move-1/tasks": planOk });
+    renderScreen();
+    const overdue = await screen.findByRole("region", { name: "Overdue" });
+    expect(within(overdue).getByText("Overdue by 4 days")).toBeTruthy();
+
+    vi.setSystemTime(new Date("2027-03-02T06:30:00Z"));
+    act(() => void fireEvent.focus(window));
+    expect(within(overdue).getByText("Overdue by 5 days")).toBeTruthy();
   });
 
   it("checks a Task off and saves it", async () => {
