@@ -1,7 +1,12 @@
 import { createExecutionContext, createScheduledController, env } from "cloudflare:test";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { runCron } from "../src/observability/cron";
+import { clearData } from "./seed-helpers";
+
+beforeEach(async () => {
+  await clearData();
+});
 
 afterEach(() => {
   vi.restoreAllMocks();

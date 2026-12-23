@@ -3,7 +3,7 @@ import { nonNegative, oneOf, setOnInsert } from "../columns";
 
 export const JOB_STATUSES = ["queued", "running", "done", "failed"] as const;
 
-/** The background job queue. CE-44 adds the runner that claims and runs these. */
+/** The background job queue. src/jobs claims and runs these from the cron trigger. */
 export const job = sqliteTable(
   "job",
   {
