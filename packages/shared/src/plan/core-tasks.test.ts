@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEASE_QUESTIONS } from "../lease/questions";
+import { factFor } from "../state-law";
 import { CORE_TASKS } from "./core-tasks";
 import { TaskTemplate } from "./task-template";
 
@@ -15,6 +16,13 @@ describe("CORE_TASKS", () => {
     expect(CORE_TASKS.length).toBeLessThanOrEqual(10);
     expect(new Set(CORE_TASKS.map((t) => t.id)).size).toBe(CORE_TASKS.length);
     expect(new Set(CORE_TASKS.map((t) => t.title)).size).toBe(CORE_TASKS.length);
+  });
+
+  it("quotes the Texas deposit deadline from the State Facts", () => {
+    const returnKeys = CORE_TASKS.find((t) => t.id === "return_keys")!;
+    const days = factFor("TX", "deposit_return_days")!.value.days;
+    expect(returnKeys.howTo).toContain(`${days} days from the day you move out`);
+    expect(returnKeys.howTo).not.toContain("starts the deposit clock");
   });
 
   it("names a not-stated fallback for every lease answer it depends on", () => {
