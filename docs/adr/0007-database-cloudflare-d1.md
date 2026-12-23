@@ -1,6 +1,6 @@
 # The database is Cloudflare D1, not Neon Postgres
 
-Status: proposed. Waiting for Clement's sign-off. Until then, the design doc's Neon assumption stands.
+Status: accepted by Clement on 2026-12-23. It replaces the design doc's Neon Postgres assumption.
 
 The design assumed Neon Postgres, with a leaning to keep it unless Neon's wake-up delay made the first screen slow. Checking the free plans showed a bigger problem: the reminder cron and Neon's free compute allowance don't fit together. D1 has no wake-up, needs no new account, and fits the data model, so this record picks D1.
 
@@ -38,7 +38,7 @@ Use one D1 database per environment (local, staging, production), in the Studio 
 ## Consequences
 
 - No new vendor or account. Staging (CE-12) still needs the Cloudflare API token as a GitHub secret.
-- Once this is accepted, CE-13 and CE-44 change from Postgres to D1, and the design doc's data model section moves from Postgres types to the SQLite types above.
+- CE-13 and CE-44 change from Postgres to D1, and the design doc's data model section moves from Postgres types to the SQLite types above.
 - Moving to Postgres later means a data export and a new set of migrations. Drizzle keeps the queries close, so it's days of work, not a rewrite.
 - Daily free limits can stop the app until midnight UTC. Watch usage from launch and move to Workers Paid before it gets close.
 
