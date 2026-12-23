@@ -64,6 +64,12 @@ Real sign-in comes with CE-32. Until then the screen offers "Sign in as the test
 
 `PUT /api/v1/moves/:id/lease` saves only the answers that changed and records which questions changed in the `lease_terms_change` table, so the Plan can update to match (CE-42).
 
+## Letters
+
+`/letters` lists the three letters a Renter can send: their Notice, a request to stop a utility, and their forwarding address for the landlord. `/letters/:kind` fills one in from the Move (name, addresses, dates) and leaves anything we don't know, such as the landlord's name, as a [bracketed prompt]. The Renter can edit any of it, then copy it, download it as a PDF on US Letter paper, or open it in their mail app. Marking it as sent saves the text and date to the Move and checks off the letter's Task.
+
+The wording lives in `packages/shared/src/letters/templates.ts` and is loaded into the `letter_template` table from `packages/shared/seeds/letter-templates.sql`, the same way as State Facts. To change a letter, edit it, bump its version and rebuild the seed with `pnpm --filter @clean-exit/shared exec vitest run -u src/letters`. The API always serves the highest version, and each sent letter records the version it started from.
+
 ## End-to-end tests
 
 `pnpm --filter @clean-exit/web e2e` resets the local database, starts `pnpm dev` and runs the Playwright tests in `apps/web/e2e` at a phone and a desktop size. They also run axe in the browser, where colour contrast can be measured. CE-26 will run them in CI.

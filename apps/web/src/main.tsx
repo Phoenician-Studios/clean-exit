@@ -6,6 +6,8 @@ import { retryUnlessSignedOut } from "./api";
 import { DesignGallery } from "./routes/design";
 import { LeaseFinder } from "./routes/lease-finder";
 import { LeaseScreen } from "./lease/lease-screen";
+import { LetterScreen } from "./letters/letter-screen";
+import { LettersScreen } from "./letters/letters-screen";
 import { AddTaskScreen } from "./plan/add-task-screen";
 import { PlanScreen } from "./plan/plan-screen";
 import { TodayScreen } from "./today/today-screen";
@@ -28,6 +30,8 @@ const router = createBrowserRouter([
   { path: "/plan", element: <PlanScreen /> },
   { path: "/plan/add", element: <AddTaskScreen /> },
   { path: "/lease", element: <LeaseScreen /> },
+  { path: "/letters", element: <LettersScreen /> },
+  { path: "/letters/:kind", element: <LetterScreen /> },
   { path: "/design", element: <DesignGallery /> },
   { path: "/sketches", element: <ScreenSketches /> },
 ]);

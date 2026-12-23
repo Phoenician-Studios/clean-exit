@@ -10,7 +10,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
-    "db:seed": "wrangler d1 execute DB --local --file ../../packages/shared/seeds/state-facts.sql && wrangler d1 execute DB --local --file seeds/dev-renter.sql",
+    "db:seed": "wrangler d1 execute DB --local --file ../../packages/shared/seeds/state-facts.sql && wrangler d1 execute DB --local --file ../../packages/shared/seeds/letter-templates.sql && wrangler d1 execute DB --local --file seeds/dev-renter.sql",
     "db:reset": "node -e \"require('node:fs').rmSync('.wrangler/state/v3/d1', { recursive: true, force: true })\" && pnpm db:migrate && pnpm db:seed"
   },
   "dependencies": {

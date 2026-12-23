@@ -93,6 +93,9 @@ function TodayView({
               <Link to={linkTo("/plan")} className={buttonClass("secondary")}>
                 See your whole plan
               </Link>
+              <Link to={linkTo("/letters")} className={buttonClass("quiet")}>
+                Write your letters
+              </Link>
               {!movedOut && (
                 <Link to={linkTo("/lease")} className={buttonClass("quiet")}>
                   Answer the lease questions
