@@ -15,6 +15,13 @@
       "when": 1798000669502,
       "tag": "0001_task_skip_reason",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798001831320,
+      "tag": "0002_lease_terms_change",
+      "breakpoints": true
     }
   ]
 }

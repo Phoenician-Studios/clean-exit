@@ -78,3 +78,23 @@ export const leaseAnswer = sqliteTable(
     unique("lease_answer_move_question_unique").on(t.moveId, t.question),
   ],
 );
+
+/**
+ * A record that a Move's lease terms changed: one row per save that changed any Lease
+ * Answers, listing the questions it changed. Keeping the plan in step (CE-42) reads the
+ * rows it hasn't applied yet and sets applied_at once it has.
+ */
+export const leaseTermsChange = sqliteTable(
+  "lease_terms_change",
+  {
+    id: text("id").primaryKey(),
+    moveId: text("move_id")
+      .notNull()
+      .references(() => move.id, { onDelete: "cascade" }),
+    /** The question keys that changed, as a JSON array. */
+    questions: text("questions", { mode: "json" }).$type<LeaseQuestionKey[]>().notNull(),
+    changedAt: setOnInsert("changed_at"),
+    appliedAt: text("applied_at"),
+  },
+  (t) => [index("lease_terms_change_pending_idx").on(t.moveId, t.appliedAt)],
+);

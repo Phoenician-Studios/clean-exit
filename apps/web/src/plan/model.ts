@@ -1,7 +1,6 @@
 import {
   addDays,
   daysBetween,
-  type MoveSummary,
   type PlanTask,
   type TaskChange,
   type TaskOrigin,
@@ -90,14 +89,6 @@ export function progress(tasks: readonly Pick<PlanTask, "status">[]): {
 } {
   const counted = tasks.filter((t) => t.status !== "dismissed");
   return { done: counted.filter((t) => t.status === "done").length, total: counted.length };
-}
-
-/** The Move whose Plan to show: the next one still to happen, else the latest. */
-export function currentMove<T extends Pick<MoveSummary, "status" | "movingDay">>(
-  moves: readonly T[],
-): T | undefined {
-  const sorted = [...moves].sort((a, b) => a.movingDay.localeCompare(b.movingDay));
-  return sorted.find((m) => m.status !== "closed") ?? sorted.at(-1);
 }
 
 /** Where the snooze date picker starts: three days on, counted from today if it's overdue. */

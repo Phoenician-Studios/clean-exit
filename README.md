@@ -52,6 +52,12 @@ Times are stored as ISO 8601 text in UTC and calendar dates as `YYYY-MM-DD`. Mon
 
 Real sign-in comes with CE-32. Until then the screen offers "Sign in as the test Renter" in local development, after `pnpm db:reset`.
 
+## Lease Questions
+
+`/lease` asks the six Lease Questions from `packages/shared/src/lease/questions.ts`. On a phone it shows one at a time and saves each answer on Next; on a desktop it shows all six and saves them together. Every question has "My lease doesn't say", saved as not stated rather than left blank, and a question left blank simply stays unanswered. The screen checks answers with the same shared `LeaseAnswer` schema the API uses.
+
+`PUT /api/v1/moves/:id/lease` saves only the answers that changed and records which questions changed in the `lease_terms_change` table, so the Plan can update to match (CE-42).
+
 ## End-to-end tests
 
 `pnpm --filter @clean-exit/web e2e` resets the local database, starts `pnpm dev` and runs the Playwright tests in `apps/web/e2e` at a phone and a desktop size. They also run axe in the browser, where colour contrast can be measured. CE-26 will run them in CI.

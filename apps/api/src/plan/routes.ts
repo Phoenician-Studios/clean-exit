@@ -6,6 +6,7 @@ import type { SignedInEnv } from "../app-env";
 import { requireRenter } from "../auth/session";
 import { database } from "../db/client";
 import { move, renter, task } from "../db/schema";
+import { findOwnedMove } from "../moves/owned-move";
 import { applyTaskChange } from "./task-change";
 
 const planTaskColumns = {
@@ -29,12 +30,7 @@ const planTaskColumns = {
 export const planRoutes = new Hono<SignedInEnv>()
   .get("/moves/:moveId/tasks", requireRenter(), async (c) => {
     const db = database(c.env.DB);
-    const owned = await db
-      .select({ id: move.id, movingDay: move.movingDay, timeZone: renter.timeZone })
-      .from(move)
-      .innerJoin(renter, eq(renter.id, move.renterId))
-      .where(and(eq(move.id, c.req.param("moveId")), eq(move.renterId, c.get("renterId"))))
-      .get();
+    const owned = await findOwnedMove(db, c.req.param("moveId"), c.get("renterId"));
     if (!owned) return apiError(c, 404, "not_found");
 
     const tasks: PlanTask[] = await db
