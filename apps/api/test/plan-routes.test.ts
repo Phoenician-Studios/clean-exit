@@ -162,3 +162,70 @@ describe("PATCH /api/v1/tasks/:id", () => {
     expect((await patchTask("nope", cookie, { action: "complete" })).status).toBe(404);
   });
 });
+
+async function addCustomTask(title: string) {
+  const res = await request("/moves/seed-move/tasks", cookie, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kind: "custom", title, dueDate: addDays(today(), 2) }),
+  });
+  return PlanTask.parse(await res.json());
+}
+
+describe("editing a Task", () => {
+  it("rewrites a Custom Task's title, date and notes", async () => {
+    const added = await addCustomTask("Call Mum");
+    const dueDate = addDays(today(), 5);
+    const res = await patchTask(added.id, cookie, {
+      action: "edit",
+      title: "Call Mum and Dad",
+      dueDate,
+      notes: "Sunday evening",
+    });
+    expect(res.status).toBe(200);
+    expect(PlanTask.parse(await res.json())).toMatchObject({
+      title: "Call Mum and Dad",
+      dueDate,
+      howTo: "Sunday evening",
+    });
+  });
+
+  it("answers 422 for a Task the Renter didn't write", async () => {
+    const res = await patchTask("seed-task-mail", cookie, {
+      action: "edit",
+      title: "Something else",
+      dueDate: addDays(today(), 5),
+    });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ error: "not_editable" });
+  });
+});
+
+describe("DELETE /api/v1/tasks/:id", () => {
+  const remove = (id: string, withCookie: string | undefined = cookie) =>
+    request(`/tasks/${id}`, withCookie, { method: "DELETE" });
+
+  it("deletes a Task the Renter added", async () => {
+    const added = await addCustomTask("Call Mum");
+    expect((await remove(added.id)).status).toBe(204);
+    expect(await taskRow(added.id)).toBeNull();
+    // Library Tasks the Renter added can go too.
+    expect((await remove("seed-task-declutter")).status).toBe(204);
+  });
+
+  it("answers 422 for a Core Task and keeps it", async () => {
+    const res = await remove("seed-task-mail");
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ error: "not_deletable" });
+    expect(await taskRow("seed-task-mail")).not.toBeNull();
+  });
+
+  it("answers 401 without a session and 404 for another Renter's Task", async () => {
+    const { taskId } = await insertOtherRenter();
+    expect((await request("/tasks/seed-task-mail", undefined, { method: "DELETE" })).status).toBe(
+      401,
+    );
+    expect((await remove(taskId)).status).toBe(404);
+    expect(await taskRow(taskId)).not.toBeNull();
+  });
+});

@@ -1,33 +1,15 @@
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import {
-  SaveLeaseAnswersRequest,
-  SavedLeaseAnswer,
-  type LeaseAnswersResponse,
-} from "@clean-exit/shared";
+import { SaveLeaseAnswersRequest } from "@clean-exit/shared";
 import { apiError } from "../api-error";
 import type { SignedInEnv } from "../app-env";
 import { requireRenter } from "../auth/session";
-import { database, type Database } from "../db/client";
+import { database } from "../db/client";
 import { leaseAnswer, leaseTermsChange } from "../db/schema";
 import { findOwnedMove } from "../moves/owned-move";
 import { changedAnswers } from "./changed-answers";
-
-async function savedAnswers(db: Database, moveId: string): Promise<LeaseAnswersResponse> {
-  const rows = await db
-    .select({
-      question: leaseAnswer.question,
-      notStated: leaseAnswer.notStated,
-      value: leaseAnswer.value,
-      answeredAt: leaseAnswer.answeredAt,
-    })
-    .from(leaseAnswer)
-    .where(eq(leaseAnswer.moveId, moveId));
-  // Parsed with the shared schema, so a row that no longer fits fails loudly instead of
-  // reaching the screen.
-  return { answers: rows.map((row) => SavedLeaseAnswer.parse(row)) };
-}
+import { savedAnswers } from "./saved-answers";
 
 /**
  * GET and PUT /moves/:moveId/lease. A PUT saves the answers it carries, leaves the other

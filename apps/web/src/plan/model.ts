@@ -110,5 +110,13 @@ export function withChange(task: PlanTask, change: TaskChange): PlanTask {
       return { ...task, status: "dismissed", skipReason: change.reason || null };
     case "snooze":
       return { ...task, status: "snoozed", dueDate: change.until, editedByRenter: true };
+    case "edit":
+      return {
+        ...task,
+        title: change.title,
+        dueDate: change.dueDate,
+        howTo: change.notes ?? "",
+        editedByRenter: true,
+      };
   }
 }

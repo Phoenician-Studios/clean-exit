@@ -3,8 +3,8 @@ import { focusRing } from "./focus";
 
 export interface TaskRowProps {
   title: string;
-  /** Why the task matters, for example "Your lease requires 60 days' notice". */
-  why: string;
+  /** Why the task matters, for example "Your lease requires 60 days' notice". Optional for a task the Renter wrote. */
+  why?: string | undefined;
   /** The due date as the Renter should read it, for example "Due Fri, Mar 6". */
   due: string;
   done: boolean;
@@ -44,7 +44,7 @@ export function TaskRow({
           checked={done}
           disabled={disabled}
           onChange={(e) => onDoneChange(e.target.checked)}
-          aria-describedby={`${id}-why ${id}-due`}
+          aria-describedby={why ? `${id}-why ${id}-due` : `${id}-due`}
           className={`col-start-1 row-start-1 mt-0.5 size-5 shrink-0 accent-accent ${focusRing}`}
         />
         <label
@@ -60,9 +60,11 @@ export function TaskRow({
           {due}
         </p>
         <div className="col-start-2 row-start-3 min-w-0 @md:row-start-2">
-          <p id={`${id}-why`} className="mt-0.5 text-sm text-ink-muted">
-            {why}
-          </p>
+          {why && (
+            <p id={`${id}-why`} className="mt-0.5 text-sm text-ink-muted">
+              {why}
+            </p>
+          )}
           {actions && <div className="mt-2 flex flex-wrap gap-2">{actions}</div>}
           {details}
         </div>

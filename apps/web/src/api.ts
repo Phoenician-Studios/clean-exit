@@ -31,6 +31,9 @@ export async function send<T>(
   return schema.parse(body);
 }
 
+/** For send(): a response with no body, such as 204 No Content. */
+export const NO_CONTENT = { parse: (): void => undefined };
+
 /**
  * How queries retry: a couple of times for a network or server problem, never for a 401,
  * since signing in is the only fix for that.

@@ -2,6 +2,7 @@ import type { PlanResponse, PlanTask } from "@clean-exit/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "../test/axe";
 import { PlanScreen } from "./plan-screen";
@@ -98,6 +99,13 @@ function patchFor(id: string) {
       Object.assign(saved, { status: "dismissed", skipReason: change.reason || null });
     if (change.action === "snooze")
       Object.assign(saved, { status: "snoozed", dueDate: change.until, editedByRenter: true });
+    if (change.action === "edit")
+      Object.assign(saved, {
+        title: change.title,
+        dueDate: change.dueDate,
+        howTo: change.notes ?? "",
+        editedByRenter: true,
+      });
     return json(200, saved);
   };
 }
@@ -106,7 +114,9 @@ function renderScreen() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <PlanScreen />
+      <MemoryRouter>
+        <PlanScreen />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -374,5 +384,128 @@ describe("Plan screen", () => {
     expect(
       await screen.findByRole("checkbox", { name: "Forward your mail", checked: true }),
     ).toHaveProperty("disabled", false);
+  });
+
+  it("links to adding a Task, from the Plan and from an empty Plan", async () => {
+    mockApi({ "GET /api/v1/moves": movesOk, "GET /api/v1/moves/move-1/tasks": planOk });
+    const { unmount } = renderScreen();
+    expect((await screen.findByRole("link", { name: "Add a task" })).getAttribute("href")).toBe(
+      "/plan/add",
+    );
+    unmount();
+
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/tasks": () => json(200, { ...PLAN, tasks: [] }),
+    });
+    renderScreen();
+    await screen.findByText("Your plan has no tasks yet");
+    expect(screen.getAllByRole("link", { name: "Add a task" })).toHaveLength(1);
+  });
+
+  it("offers Edit only on the Renter's own Tasks and Delete on any Task they added", async () => {
+    mockApi({ "GET /api/v1/moves": movesOk, "GET /api/v1/moves/move-1/tasks": planOk });
+    renderScreen();
+    await screen.findByRole("checkbox", { name: "Forward your mail" });
+
+    const named = (prefix: string) =>
+      screen
+        .queryAllByRole("button", { name: new RegExp(`^${prefix}: `) })
+        .map((b) => b.getAttribute("aria-label"));
+    expect(named("Edit")).toEqual(["Edit: Return the cable box"]);
+    expect(named("Delete").sort()).toEqual([
+      "Delete: Get your pet's vet records",
+      "Delete: Return the cable box",
+      "Delete: Sell or donate what you won't move",
+    ]);
+    // The Renter's own Task shows its notes under "Notes" rather than "How to".
+    expect(screen.getByRole("button", { name: "Notes: Return the cable box" })).toBeTruthy();
+  });
+
+  it("edits the Renter's own Task and refuses a date in the past", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/tasks": planOk,
+      "PATCH /api/v1/tasks/cable": patchFor("cable"),
+    });
+    const { container } = renderScreen();
+
+    await user.click(await screen.findByRole("button", { name: "Edit: Return the cable box" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit task" });
+    const title = within(dialog).getByLabelText("Task");
+    const date = within(dialog).getByLabelText("Due date");
+    expect(title).toHaveProperty("value", "Return the cable box");
+
+    fireEvent.change(date, { target: { value: "2027-02-20" } });
+    await user.click(within(dialog).getByRole("button", { name: "Save task" }));
+    expect(within(dialog).getByText("Pick today or a later date.")).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+
+    await user.clear(title);
+    await user.type(title, "Return the cable box and remote");
+    fireEvent.change(date, { target: { value: "2027-03-18" } });
+    const notes = within(dialog).getByLabelText("Notes (optional)");
+    await user.clear(notes);
+    await user.type(notes, "Store on 5th St");
+    await user.click(within(dialog).getByRole("button", { name: "Save task" }));
+
+    expect(calls.at(-1)).toEqual({
+      route: "PATCH /api/v1/tasks/cable",
+      body: {
+        action: "edit",
+        title: "Return the cable box and remote",
+        dueDate: "2027-03-18",
+        notes: "Store on 5th St",
+      },
+    });
+    expect(
+      await screen.findByRole("checkbox", { name: "Return the cable box and remote" }),
+    ).toBeTruthy();
+  });
+
+  it("asks before deleting a Task, then takes it out of the Plan", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/tasks": planOk,
+      "DELETE /api/v1/tasks/declutter": () => new Response(null, { status: 204 }),
+    });
+    const { container } = renderScreen();
+    const deleteButton = await screen.findByRole("button", {
+      name: "Delete: Sell or donate what you won't move",
+    });
+
+    await user.click(deleteButton);
+    let dialog = screen.getByRole("dialog", { name: /Delete "Sell or donate/ });
+    expect(await axeViolations(container)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(calls.some((c) => c.route.startsWith("DELETE"))).toBe(false);
+
+    await user.click(deleteButton);
+    dialog = screen.getByRole("dialog", { name: /Delete "Sell or donate/ });
+    await user.click(within(dialog).getByRole("button", { name: "Delete task" }));
+
+    expect(calls.at(-1)?.route).toBe("DELETE /api/v1/tasks/declutter");
+    await act(async () => {});
+    expect(
+      screen.queryByRole("checkbox", { name: "Sell or donate what you won't move" }),
+    ).toBeNull();
+  });
+
+  it("keeps a Task and says so when deleting it fails", async () => {
+    const user = userEvent.setup();
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/tasks": planOk,
+      "DELETE /api/v1/tasks/cable": () => json(500, { error: "internal_error", requestId: "r" }),
+    });
+    renderScreen();
+
+    await user.click(await screen.findByRole("button", { name: "Delete: Return the cable box" }));
+    await user.click(screen.getByRole("button", { name: "Delete task" }));
+
+    expect(await screen.findByText(/couldn't save that change/i)).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Return the cable box" })).toBeTruthy();
   });
 });

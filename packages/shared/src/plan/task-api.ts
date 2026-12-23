@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CustomTaskFields } from "./add-task-api";
 import { IsoDate } from "./iso-date";
 import { TaskOrigin, TaskStatus } from "./task-status";
 
@@ -38,7 +39,8 @@ export type PlanResponse = z.infer<typeof PlanResponse>;
 /**
  * PATCH /tasks/{id}: what the Renter did to a Task. Skipping sets its status to dismissed.
  * Snoozing moves only that Task to a new date, today or later, and marks it as edited.
- * Reopening undoes a check-off or a skip.
+ * Reopening undoes a check-off or a skip. Editing rewrites a Custom Task's title, date and
+ * notes; other Tasks can't be edited.
  */
 export const TaskChange = z.discriminatedUnion("action", [
   z.object({ action: z.literal("complete") }),
@@ -48,5 +50,6 @@ export const TaskChange = z.discriminatedUnion("action", [
     reason: z.string().trim().max(SKIP_REASON_MAX_LENGTH).optional(),
   }),
   z.object({ action: z.literal("snooze"), until: IsoDate }),
+  CustomTaskFields.extend({ action: z.literal("edit") }),
 ]);
 export type TaskChange = z.infer<typeof TaskChange>;

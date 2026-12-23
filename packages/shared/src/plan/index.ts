@@ -7,3 +7,5 @@ export * from "./generate";
 export * from "./task-status";
 export * from "./iso-date";
 export * from "./task-api";
+export * from "./anchors";
+export * from "./add-task-api";
