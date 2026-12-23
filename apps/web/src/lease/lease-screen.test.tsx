@@ -1,6 +1,6 @@
 import type { LeaseAnswersResponse } from "@clean-exit/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -57,6 +57,10 @@ function usePhoneWidth() {
 
 function renderScreen() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return { client, ...renderUi(client) };
+}
+
+function renderUi(client: QueryClient) {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -186,6 +190,60 @@ describe("Lease Questions screen", () => {
       false,
     );
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("stops saying Saved once an answer changes again", async () => {
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/lease": leaseOk,
+      "PUT /api/v1/moves/move-1/lease": saveOk,
+    });
+    renderScreen();
+    const deposit = await screen.findByRole("group", { name: "How much is your deposit?" });
+    await userEvent.type(within(deposit).getByRole("textbox"), "900");
+    await userEvent.click(screen.getByRole("button", { name: "Save answers" }));
+    await screen.findByText("Saved. Your plan will update to match your lease.");
+
+    await userEvent.type(within(deposit).getByRole("textbox"), "0");
+    expect(screen.queryByText("Saved. Your plan will update to match your lease.")).toBeNull();
+    expect(screen.getByRole("link", { name: "Skip for now" })).toBeTruthy();
+  });
+
+  it("locks the answers while a save runs", async () => {
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/lease": leaseOk,
+      "PUT /api/v1/moves/move-1/lease": () => new Promise<Response>(() => {}),
+    });
+    renderScreen();
+    const deposit = await screen.findByRole("group", { name: "How much is your deposit?" });
+    await userEvent.click(screen.getByRole("button", { name: "Save answers" }));
+    await screen.findByRole("button", { name: "Saving..." });
+    expect(within(deposit).getByRole<HTMLInputElement>("textbox").matches(":disabled")).toBe(true);
+  });
+
+  it("shows fresher saved answers in the questions the Renter hasn't touched", async () => {
+    let answers = SAVED.answers;
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/lease": () => json(200, { answers }),
+    });
+    const { client } = renderScreen();
+    const deposit = await screen.findByRole("group", { name: "How much is your deposit?" });
+    await userEvent.type(within(deposit).getByRole("textbox"), "900");
+
+    // Another device changes the notice period and the deposit.
+    answers = [
+      { question: "notice_days", notStated: false, value: 45, answeredAt: ANSWERED_AT },
+      { question: "deposit", notStated: false, value: 100000, answeredAt: ANSWERED_AT },
+    ];
+    await act(() => client.invalidateQueries({ queryKey: ["lease", "move-1"] }));
+
+    const notice = group("How many days' notice do you have to give before you leave?");
+    await waitFor(() =>
+      expect(within(notice).getByLabelText<HTMLInputElement>("Number of days").value).toBe("45"),
+    );
+    expect(within(deposit).getByRole<HTMLInputElement>("textbox").value).toBe("900");
   });
 
   describe("on a phone", () => {

@@ -1,4 +1,9 @@
-import { LEASE_QUESTIONS, type LeaseQuestionKey, type SavedLeaseAnswer } from "@clean-exit/shared";
+import {
+  LEASE_QUESTIONS,
+  type LeaseAnswer,
+  type LeaseQuestionKey,
+  type SavedLeaseAnswer,
+} from "@clean-exit/shared";
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -16,7 +21,7 @@ import {
   useWideScreen,
 } from "../ui";
 import { fetchLeaseAnswers, leaseQueryKey } from "./api";
-import { collectAnswers, draftFrom, toAnswer, type Draft } from "./draft";
+import { collectAnswers, currentDrafts, toAnswer, type Draft } from "./draft";
 import { QuestionField } from "./question-field";
 import { useLeaseSave } from "./use-lease-save";
 
@@ -74,21 +79,40 @@ export function LeaseScreen() {
 
 function LeaseQuestions({ moveId, saved }: { moveId: string; saved: SavedLeaseAnswer[] }) {
   const wide = useWideScreen();
-  const [drafts, setDrafts] = useState<Drafts>(() => {
-    const byKey = new Map(saved.map((a) => [a.question, a]));
-    return Object.fromEntries(
-      LEASE_QUESTIONS.map((q) => [q.key, draftFrom(byKey.get(q.key))]),
-    ) as Drafts;
-  });
+  // Only what the Renter has changed and not saved yet. Everything else comes from the
+  // latest saved answers, so a background refresh updates the questions they haven't touched.
+  const [edits, setEdits] = useState<Partial<Drafts>>({});
   const [errors, setErrors] = useState<Errors>({});
   const lease = useLeaseSave(moveId);
+  const drafts = currentDrafts(LEASE_QUESTIONS, saved, edits);
 
   const setDraft = (key: LeaseQuestionKey, draft: Draft) => {
-    setDrafts((current) => ({ ...current, [key]: draft }));
+    setEdits((current) => ({ ...current, [key]: draft }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
-  const shared = { drafts, errors, setDraft, setErrors, lease };
 
+  async function save(answers: readonly LeaseAnswer[]): Promise<boolean> {
+    const ok = await lease.save(answers);
+    if (ok) {
+      // Those questions now show what was saved, and follow later refreshes again.
+      setEdits((current) => {
+        const next = { ...current };
+        for (const answer of answers) delete next[answer.question];
+        return next;
+      });
+    }
+    return ok;
+  }
+
+  const shared = {
+    drafts,
+    errors,
+    setDraft,
+    setErrors,
+    save,
+    saving: lease.saving,
+    saveFailed: lease.failed,
+  };
   return wide ? <AllQuestions {...shared} /> : <OneAtATime {...shared} />;
 }
 
@@ -97,12 +121,28 @@ interface LayoutProps {
   errors: Errors;
   setDraft: (key: LeaseQuestionKey, draft: Draft) => void;
   setErrors: (errors: Errors) => void;
-  lease: ReturnType<typeof useLeaseSave>;
+  save: (answers: readonly LeaseAnswer[]) => Promise<boolean>;
+  saving: boolean;
+  saveFailed: boolean;
 }
 
 /** Desktop: every question on one page, saved together. */
-function AllQuestions({ drafts, errors, setDraft, setErrors, lease }: LayoutProps) {
+function AllQuestions({
+  drafts,
+  errors,
+  setDraft,
+  setErrors,
+  save,
+  saving,
+  saveFailed,
+}: LayoutProps) {
   const [status, setStatus] = useState<"idle" | "saved" | "nothing">("idle");
+
+  // "Saved" only describes the answers as they were sent, so any later change clears it.
+  const change = (key: LeaseQuestionKey, draft: Draft) => {
+    setStatus("idle");
+    setDraft(key, draft);
+  };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -116,28 +156,31 @@ function AllQuestions({ drafts, errors, setDraft, setErrors, lease }: LayoutProp
       setStatus("nothing");
       return;
     }
-    setStatus((await lease.save(result.answers)) ? "saved" : "idle");
+    setStatus((await save(result.answers)) ? "saved" : "idle");
   }
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
-      {LEASE_QUESTIONS.map((question) => (
-        <QuestionField
-          key={question.key}
-          question={question}
-          draft={drafts[question.key]}
-          error={errors[question.key]}
-          onChange={(draft) => setDraft(question.key, draft)}
-        />
-      ))}
+      {/* Locked while saving, so nothing typed meanwhile is mistaken for saved. */}
+      <fieldset disabled={saving} className="space-y-4">
+        {LEASE_QUESTIONS.map((question) => (
+          <QuestionField
+            key={question.key}
+            question={question}
+            draft={drafts[question.key]}
+            error={errors[question.key]}
+            onChange={(draft) => change(question.key, draft)}
+          />
+        ))}
+      </fieldset>
       <SaveStatus
-        failed={lease.failed}
+        failed={saveFailed}
         status={status}
         invalid={Object.values(errors).some(Boolean)}
       />
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={lease.saving}>
-          {lease.saving ? "Saving..." : "Save answers"}
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save answers"}
         </Button>
         <Link to="/plan" className={buttonClass("secondary")}>
           {status === "saved" ? "Go to your plan" : "Skip for now"}
@@ -148,7 +191,15 @@ function AllQuestions({ drafts, errors, setDraft, setErrors, lease }: LayoutProp
 }
 
 /** Phone: one question at a time. Next saves the question shown, if it has an answer. */
-function OneAtATime({ drafts, errors, setDraft, setErrors, lease }: LayoutProps) {
+function OneAtATime({
+  drafts,
+  errors,
+  setDraft,
+  setErrors,
+  save,
+  saving,
+  saveFailed,
+}: LayoutProps) {
   const [step, setStep] = useState(0);
   const [finished, setFinished] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -169,7 +220,7 @@ function OneAtATime({ drafts, errors, setDraft, setErrors, lease }: LayoutProps)
       setErrors({ [question.key]: result.message });
       return;
     }
-    if (result.kind === "answer" && !(await lease.save([result.answer]))) return;
+    if (result.kind === "answer" && !(await save([result.answer]))) return;
     moved.current = true;
     if (last) setFinished(true);
     else setStep(step + 1);
@@ -194,21 +245,23 @@ function OneAtATime({ drafts, errors, setDraft, setErrors, lease }: LayoutProps)
       <h2 ref={heading} tabIndex={-1} className="text-sm font-medium text-ink-muted">
         Question {step + 1} of {LEASE_QUESTIONS.length}
       </h2>
-      <QuestionField
-        question={question}
-        draft={drafts[question.key]}
-        error={errors[question.key]}
-        onChange={(draft) => setDraft(question.key, draft)}
-      />
-      <SaveStatus failed={lease.failed} status="idle" invalid={false} />
+      <fieldset disabled={saving}>
+        <QuestionField
+          question={question}
+          draft={drafts[question.key]}
+          error={errors[question.key]}
+          onChange={(draft) => setDraft(question.key, draft)}
+        />
+      </fieldset>
+      <SaveStatus failed={saveFailed} status="idle" invalid={false} />
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={lease.saving}>
-          {lease.saving ? "Saving..." : last ? "Finish" : "Next"}
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : last ? "Finish" : "Next"}
         </Button>
         {step > 0 && (
           <Button
             variant="secondary"
-            disabled={lease.saving}
+            disabled={saving}
             onClick={() => {
               moved.current = true;
               setStep(step - 1);

@@ -59,6 +59,22 @@ export function draftFrom(saved: SavedLeaseAnswer | undefined): Draft {
   }
 }
 
+/**
+ * What each question shows: the Renter's unsaved edit if they've made one, otherwise their
+ * saved answer. Deriving it this way means fresher saved answers, from another tab or
+ * device, show up in every question the Renter hasn't touched.
+ */
+export function currentDrafts(
+  questions: readonly Question[],
+  saved: readonly SavedLeaseAnswer[],
+  edits: Readonly<Partial<Record<LeaseQuestionKey, Draft>>>,
+): Record<LeaseQuestionKey, Draft> {
+  const byKey = new Map(saved.map((a) => [a.question, a]));
+  return Object.fromEntries(
+    questions.map((q) => [q.key, edits[q.key] ?? draftFrom(byKey.get(q.key))]),
+  ) as Record<LeaseQuestionKey, Draft>;
+}
+
 export type DraftResult =
   | { kind: "answer"; answer: LeaseAnswer }
   /** Nothing entered: the question stays unanswered. */

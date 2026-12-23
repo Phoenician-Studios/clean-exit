@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { LEASE_QUESTIONS, type LeaseQuestionKey } from "@clean-exit/shared";
-import { collectAnswers, draftFrom, EMPTY_DRAFT, toAnswer, type Draft } from "./draft";
+import {
+  collectAnswers,
+  currentDrafts,
+  draftFrom,
+  EMPTY_DRAFT,
+  toAnswer,
+  type Draft,
+} from "./draft";
 
 const ANSWERED_AT = "2027-02-01T15:00:00.000Z";
 const question = (key: LeaseQuestionKey) => LEASE_QUESTIONS.find((q) => q.key === key)!;
@@ -121,6 +128,22 @@ describe("draftFrom", () => {
       kind: "answer",
       answer: { question: "cleaning_rules", notStated: false, value: saved.value },
     });
+  });
+});
+
+describe("currentDrafts", () => {
+  it("shows an edit where there is one and the saved answer everywhere else", () => {
+    const drafts = currentDrafts(
+      LEASE_QUESTIONS,
+      [
+        { question: "notice_days", notStated: false, value: 45, answeredAt: ANSWERED_AT },
+        { question: "deposit", notStated: false, value: 100000, answeredAt: ANSWERED_AT },
+      ],
+      { deposit: draft({ text: "900" }) },
+    );
+    expect(drafts.notice_days.text).toBe("45");
+    expect(drafts.deposit.text).toBe("900");
+    expect(drafts.walkthrough).toEqual(EMPTY_DRAFT);
   });
 });
 
