@@ -21,7 +21,8 @@ class PermanentJobError extends Error {
 }
 
 export interface RunOptions {
-  now?: Date;
+  /** Where the runner reads the time. Tests pass a fixed or stepping clock. */
+  clock?: () => Date;
   batchSize?: number;
 }
 
@@ -45,14 +46,15 @@ export async function runDueJobs(
   options: RunOptions = {},
 ): Promise<CronRunResult> {
   const db = database(env.DB);
-  const now = options.now ?? new Date();
-  const claimed = await claimDueJobs(db, now, options.batchSize ?? BATCH_SIZE);
+  const clock = options.clock ?? (() => new Date());
+  const claimed = await claimDueJobs(db, clock(), options.batchSize ?? BATCH_SIZE);
 
   const updates: BatchItem<"sqlite">[] = [];
   for (const claimedJob of claimed) {
     const started = Date.now();
     const result = await runOne(env, registry, claimedJob);
-    const next = nextState(result, claimedJob, now);
+    // Read the clock after the run, so a retry waits its full delay from when the job failed.
+    const next = nextState(result, claimedJob, clock());
     updates.push(db.update(job).set(next.columns).where(eq(job.id, claimedJob.id)));
     logRun(claimedJob, next, result, Date.now() - started);
   }

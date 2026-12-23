@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import { createRegistry } from "../src/jobs/registry";
+import { createRegistry, defineJob } from "../src/jobs/registry";
 import { BATCH_SIZE, runDueJobs } from "../src/jobs/runner";
-import { at, insertJob, readJob, recordingJob } from "./job-helpers";
+import { at, insertJob, parseId, readJob, recordingJob } from "./job-helpers";
 import { clearData } from "./seed-helpers";
 
 const NOW = "2026-12-23T12:00:00.000Z";
@@ -27,7 +27,7 @@ describe("runDueJobs", () => {
     const { definition, seen } = recordingJob();
     const id = await insertJob({ runAt: minutesFromNow(-1) });
 
-    const result = await runDueJobs(env, createRegistry([definition]), { now: at(NOW) });
+    const result = await runDueJobs(env, createRegistry([definition]), { clock: () => at(NOW) });
 
     expect(result).toEqual({ jobsClaimed: 1 });
     expect(seen).toEqual([id]);
@@ -38,7 +38,7 @@ describe("runDueJobs", () => {
     const { definition, seen } = recordingJob();
     const id = await insertJob({ runAt: minutesFromNow(10) });
 
-    await runDueJobs(env, createRegistry([definition]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([definition]), { clock: () => at(NOW) });
 
     expect(seen).toEqual([]);
     expect(await readJob(id)).toMatchObject({ status: "queued", attempts: 0 });
@@ -49,7 +49,7 @@ describe("runDueJobs", () => {
     const late = await insertJob({ runAt: minutesFromNow(-12) });
     const veryLate = await insertJob({ runAt: minutesFromNow(-180) });
 
-    await runDueJobs(env, createRegistry([definition]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([definition]), { clock: () => at(NOW) });
 
     expect(seen).toEqual([veryLate, late]);
   });
@@ -60,8 +60,8 @@ describe("runDueJobs", () => {
     const registry = createRegistry([definition]);
 
     const [first, second] = await Promise.all([
-      runDueJobs(env, registry, { now: at(NOW), batchSize: 6 }),
-      runDueJobs(env, registry, { now: at(NOW), batchSize: 6 }),
+      runDueJobs(env, registry, { clock: () => at(NOW), batchSize: 6 }),
+      runDueJobs(env, registry, { clock: () => at(NOW), batchSize: 6 }),
     ]);
 
     expect(first.jobsClaimed + second.jobsClaimed).toBe(10);
@@ -77,7 +77,8 @@ describe("runDueJobs", () => {
 
     let now = at(NOW);
     for (let attempt = 1; attempt <= 5; attempt += 1) {
-      const { jobsClaimed } = await runDueJobs(env, registry, { now });
+      const runStart = now;
+      const { jobsClaimed } = await runDueJobs(env, registry, { clock: () => runStart });
       expect(jobsClaimed).toBe(1);
       const row = await readJob(id);
       runAts.push(row.runAt);
@@ -97,14 +98,34 @@ describe("runDueJobs", () => {
     });
     expect(gaps).toEqual([5, 15, 45, 135]);
     expect(
-      (await runDueJobs(env, registry, { now: at("2027-01-01T00:00:00.000Z") })).jobsClaimed,
+      (await runDueJobs(env, registry, { clock: () => at("2027-01-01T00:00:00.000Z") }))
+        .jobsClaimed,
     ).toBe(0);
+  });
+
+  it("counts a retry's delay from when the job failed, not from when the run started", async () => {
+    // The run starts at NOW; the slow job ahead takes 9 minutes before the next one fails.
+    let current = at(NOW);
+    const slow = defineJob({
+      kind: "slow",
+      payload: parseId,
+      async run() {
+        current = new Date(Date.parse(NOW) + 9 * 60_000);
+      },
+    });
+    const { definition: failing } = recordingJob("flaky", true);
+    await insertJob({ kind: "slow", runAt: minutesFromNow(-2) });
+    const id = await insertJob({ kind: "flaky", runAt: minutesFromNow(-1) });
+
+    await runDueJobs(env, createRegistry([slow, failing]), { clock: () => current });
+
+    expect((await readJob(id)).runAt).toBe(minutesFromNow(9 + 5));
   });
 
   it("fails a job straight away when no handler knows its kind", async () => {
     const id = await insertJob({ kind: "retired-kind", runAt: minutesFromNow(-1) });
 
-    await runDueJobs(env, createRegistry([]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([]), { clock: () => at(NOW) });
 
     expect(await readJob(id)).toMatchObject({
       status: "failed",
@@ -117,7 +138,7 @@ describe("runDueJobs", () => {
     const { definition, seen } = recordingJob();
     const id = await insertJob({ runAt: minutesFromNow(-1), payload: { id: 42 } });
 
-    await runDueJobs(env, createRegistry([definition]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([definition]), { clock: () => at(NOW) });
 
     expect(seen).toEqual([]);
     expect(await readJob(id)).toMatchObject({ status: "failed", attempts: 1 });
@@ -145,7 +166,7 @@ describe("runDueJobs", () => {
       claimedAt: minutesFromNow(-5),
     });
 
-    await runDueJobs(env, createRegistry([definition]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([definition]), { clock: () => at(NOW) });
 
     expect(seen).toEqual([lostEarly]);
     expect(await readJob(lostEarly)).toMatchObject({ status: "done", attempts: 3 });
@@ -160,7 +181,7 @@ describe("runDueJobs", () => {
     const newest = await insertJob({ runAt: minutesFromNow(-10) });
 
     const { jobsClaimed } = await runDueJobs(env, createRegistry([definition]), {
-      now: at(NOW),
+      clock: () => at(NOW),
       batchSize: 2,
     });
 
@@ -175,7 +196,7 @@ describe("runDueJobs", () => {
     const batchSpy = vi.spyOn(env.DB, "batch");
     const prepareSpy = vi.spyOn(env.DB, "prepare");
 
-    await runDueJobs(env, createRegistry([definition]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([definition]), { clock: () => at(NOW) });
 
     expect(seen).toHaveLength(BATCH_SIZE);
     expect(batchSpy).toHaveBeenCalledTimes(2);
@@ -189,7 +210,9 @@ describe("runDueJobs", () => {
     const done = await insertJob({ kind: "ok", runAt: minutesFromNow(-2) });
     const retried = await insertJob({ kind: "flaky", runAt: minutesFromNow(-1) });
 
-    await runDueJobs(env, createRegistry([ok.definition, failing.definition]), { now: at(NOW) });
+    await runDueJobs(env, createRegistry([ok.definition, failing.definition]), {
+      clock: () => at(NOW),
+    });
 
     const info = logSpy.mock.calls.map(([line]) => JSON.parse(String(line)));
     const warn = warnSpy.mock.calls.map(([line]) => JSON.parse(String(line)));
@@ -217,7 +240,9 @@ describe("runDueJobs", () => {
   it("claims nothing and writes nothing when the queue is empty", async () => {
     const batchSpy = vi.spyOn(env.DB, "batch");
 
-    expect(await runDueJobs(env, createRegistry([]), { now: at(NOW) })).toEqual({ jobsClaimed: 0 });
+    expect(await runDueJobs(env, createRegistry([]), { clock: () => at(NOW) })).toEqual({
+      jobsClaimed: 0,
+    });
     expect(batchSpy).toHaveBeenCalledTimes(1);
   });
 });
