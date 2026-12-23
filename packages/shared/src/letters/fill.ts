@@ -50,7 +50,11 @@ export function fillLetter(template: LetterTemplate, values: LetterValues) {
   };
 }
 
+// A prompt can't hold another "[", so a run of unclosed brackets is scanned once, not once per
+// bracket.
+const PROMPT = /\[([^[\]\n]+)\]/g;
+
 /** The [prompts] still in a letter, so the screen can point them out before it's sent. */
 export function unfilledPrompts(text: string): string[] {
-  return [...new Set([...text.matchAll(/\[([^\]\n]+)\]/g)].map((m) => m[1]!))];
+  return [...new Set([...text.matchAll(PROMPT)].map((m) => m[1]!))];
 }

@@ -9,7 +9,7 @@ import { useRenterToday } from "../plan/use-renter-today";
 import { Banner, Button, buttonClass, Card, TextArea, TextField } from "../ui";
 import { formatDate } from "../ui/format";
 import { downloadFile } from "./download";
-import { letterValues, mailtoLink } from "./model";
+import { letterBodyProblem, letterValues, mailtoLink } from "./model";
 import { letterPdf } from "./pdf";
 import { useMarkSent } from "./use-mark-sent";
 
@@ -34,6 +34,7 @@ export function LetterEditor({
   const [edited, setEdited] = useState<string | null>(null);
   const body = edited ?? filled.body;
   const prompts = unfilledPrompts(body);
+  const bodyProblem = letterBodyProblem(body);
 
   const [status, setStatus] = useState<Status>(null);
   const [makingPdf, setMakingPdf] = useState(false);
@@ -76,11 +77,17 @@ export function LetterEditor({
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (bodyProblem) return;
     if (!sentDate || sentDate > today) {
       setDateError("Pick the day you sent it, today or earlier.");
       return;
     }
-    void sending.markSent({ kind: template.kind, body, sentOn: sentDate });
+    void sending.markSent({
+      kind: template.kind,
+      templateVersion: template.version,
+      body,
+      sentOn: sentDate,
+    });
   }
 
   return (
@@ -99,6 +106,7 @@ export function LetterEditor({
           label="Your letter"
           rows={20}
           value={body}
+          {...(bodyProblem ? { error: bodyProblem } : {})}
           className="[&_textarea]:font-mono [&_textarea]:text-sm"
           onChange={(e) => {
             setEdited(e.target.value);
@@ -144,6 +152,11 @@ export function LetterEditor({
                   setDateError(null);
                 }}
               />
+              {bodyProblem && (
+                <p className="text-sm text-danger">
+                  Your letter needs a change before you can mark it as sent.
+                </p>
+              )}
               <Button type="submit">{sending.saving ? "Saving..." : "Mark as sent"}</Button>
             </fieldset>
           </form>

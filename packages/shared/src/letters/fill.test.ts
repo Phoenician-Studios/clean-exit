@@ -79,4 +79,12 @@ describe("unfilledPrompts", () => {
     expect(unfilledPrompts("[A] and [B], then [A]")).toEqual(["A", "B"]);
     expect(unfilledPrompts("All done.")).toEqual([]);
   });
+
+  it("takes the innermost prompt when brackets are left unclosed", () => {
+    expect(unfilledPrompts("[[Your name] and [ [Account number]")).toEqual([
+      "Your name",
+      "Account number",
+    ]);
+    expect(unfilledPrompts("[".repeat(20_000))).toEqual([]);
+  });
 });

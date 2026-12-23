@@ -35,9 +35,13 @@ export const LettersResponse = z.object({
 });
 export type LettersResponse = z.infer<typeof LettersResponse>;
 
-/** POST /moves/{id}/letters: the letter as sent, on a day that isn't in the future. */
+/**
+ * POST /moves/{id}/letters: the letter as sent, on a day that isn't in the future, and the
+ * version of the template the Renter started from.
+ */
 export const MarkLetterSentRequest = z.object({
   kind: LetterKind,
+  templateVersion: LetterTemplate.shape.version,
   body: z.string().trim().min(1).max(LETTER_BODY_MAX_LENGTH),
   sentOn: IsoDate,
 });

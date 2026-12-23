@@ -1,4 +1,4 @@
-import { LETTER_TEMPLATES, type LettersResponse } from "@clean-exit/shared";
+import { LETTER_BODY_MAX_LENGTH, LETTER_TEMPLATES, type LettersResponse } from "@clean-exit/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -186,7 +186,7 @@ describe("Letter screen", () => {
     expect(posts).toEqual([
       {
         route: "POST /api/v1/moves/move-1/letters",
-        body: { kind: "notice", body: letterBox().value, sentOn: "2026-12-21" },
+        body: { kind: "notice", templateVersion: 1, body: letterBox().value, sentOn: "2026-12-21" },
       },
     ]);
     finish(
@@ -200,6 +200,22 @@ describe("Letter screen", () => {
         /Saved as sent on Mon, Dec 21. Its task in your plan is checked off./,
       ),
     ).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("won't mark an overlong letter as sent, and says how to fix it", async () => {
+    const calls = mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/letters": lettersOk,
+    });
+    const { container } = renderScreen();
+
+    await screen.findByLabelText("Your letter");
+    fireEvent.change(letterBox(), { target: { value: "x".repeat(LETTER_BODY_MAX_LENGTH + 1) } });
+    expect(screen.getByText(/Your letter is 5,001 characters/)).toBeTruthy();
+    expect(letterBox().getAttribute("aria-invalid")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Mark as sent" }));
+    expect(calls.some((c) => c.route.startsWith("POST"))).toBe(false);
     expect(await axeViolations(container)).toEqual([]);
   });
 

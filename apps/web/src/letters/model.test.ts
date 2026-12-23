@@ -1,6 +1,6 @@
-import type { SentLetter } from "@clean-exit/shared";
+import { LETTER_BODY_MAX_LENGTH, type SentLetter } from "@clean-exit/shared";
 import { describe, expect, it } from "vitest";
-import { lastSent, letterDate, letterValues, mailtoLink } from "./model";
+import { lastSent, letterBodyProblem, letterDate, letterValues, mailtoLink } from "./model";
 
 describe("letterDate", () => {
   it("writes the date out in full, whatever the device's time zone", () => {
@@ -55,5 +55,19 @@ describe("lastSent", () => {
     ];
     expect(lastSent(letters, "notice")?.id).toBe("b");
     expect(lastSent(letters, "forwarding_address")).toBeUndefined();
+  });
+});
+
+describe("letterBodyProblem", () => {
+  it("accepts a letter up to the longest the API keeps, counting it as the API does", () => {
+    expect(letterBodyProblem("Dear landlord,")).toBeNull();
+    expect(letterBodyProblem(`  ${"x".repeat(LETTER_BODY_MAX_LENGTH)}\n`)).toBeNull();
+  });
+
+  it("explains an empty or overlong letter", () => {
+    expect(letterBodyProblem(" \n ")).toBe("Write your letter before you mark it as sent.");
+    expect(letterBodyProblem("x".repeat(LETTER_BODY_MAX_LENGTH + 210))).toBe(
+      "Your letter is 5,210 characters. We can save up to 5,000, so shorten it before you mark it as sent.",
+    );
   });
 });

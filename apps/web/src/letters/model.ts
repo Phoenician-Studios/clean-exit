@@ -1,4 +1,10 @@
-import type { LetterDetails, LetterKind, LetterValues, SentLetter } from "@clean-exit/shared";
+import {
+  LETTER_BODY_MAX_LENGTH,
+  type LetterDetails,
+  type LetterKind,
+  type LetterValues,
+  type SentLetter,
+} from "@clean-exit/shared";
 
 /**
  * The rules behind the letter screens: what fills a letter in, the mail link and what's been
@@ -42,4 +48,18 @@ export function lastSent(sent: readonly SentLetter[], kind: LetterKind): SentLet
       (latest, letter) => (!latest || letter.sentOn > latest.sentOn ? letter : latest),
       undefined,
     );
+}
+
+/**
+ * Why a letter can't be marked as sent as it stands, or null if it can. The limits are the
+ * API's, so the Renter hears about them here instead of from a failed save.
+ */
+export function letterBodyProblem(body: string): string | null {
+  const length = body.trim().length;
+  if (length === 0) return "Write your letter before you mark it as sent.";
+  if (length > LETTER_BODY_MAX_LENGTH) {
+    const count = (n: number) => n.toLocaleString("en-US");
+    return `Your letter is ${count(length)} characters. We can save up to ${count(LETTER_BODY_MAX_LENGTH)}, so shorten it before you mark it as sent.`;
+  }
+  return null;
 }

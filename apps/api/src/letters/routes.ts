@@ -71,12 +71,15 @@ export const letterRoutes = new Hono<SignedInEnv>()
     const db = database(c.env.DB);
     const owned = await findOwnedMove(db, c.req.param("moveId"), c.get("renterId"));
     if (!owned) return apiError(c, 404, "not_found");
-    const { kind, body, sentOn } = request.data;
+    const { kind, templateVersion, body, sentOn } = request.data;
     if (sentOn > localDate(new Date(), owned.timeZone)) return apiError(c, 422, "sent_in_future");
 
-    const template = latestTemplates(
-      await db.select().from(letterTemplate).where(eq(letterTemplate.kind, kind)),
-    )[0];
+    // The letter records the version the Renter wrote from, even if a newer one has loaded since.
+    const template = await db
+      .select({ version: letterTemplate.version })
+      .from(letterTemplate)
+      .where(and(eq(letterTemplate.kind, kind), eq(letterTemplate.version, templateVersion)))
+      .get();
     if (!template) return apiError(c, 422, "no_template");
 
     const id = crypto.randomUUID();
