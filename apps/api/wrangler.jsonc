@@ -9,5 +9,17 @@
   "vars": {
     // Replaced with the commit SHA by the deploy pipeline.
     "BUILD_VERSION": "dev",
+    // local, staging or production. Staging and production set their own (CE-12).
+    "ENVIRONMENT": "local",
   },
+  // Cloudflare D1 (ADR 0007). Local development and tests use Miniflare's copy, so this id
+  // is a placeholder until CE-12 creates the staging and production databases.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clean-exit",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
 }

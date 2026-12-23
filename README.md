@@ -36,11 +36,22 @@ pnpm dev
 
 Check the API with `curl localhost:8787/api/v1/health`.
 
+## Database
+
+The API stores everything in Cloudflare D1 (ADR 0007). The schema is Drizzle code in `apps/api/src/db/schema`, one file per area, and its SQL migrations are in `apps/api/migrations`. Locally and in tests, D1 runs inside Miniflare, so no Cloudflare account is needed.
+
+- `pnpm db:reset` gives you a fresh local database with every migration applied, the Texas State Facts, and the seeded Renter (`apps/api/seeds/dev-renter.sql`): a Texas Move 45 days out with Lease Answers, ten Tasks in every status, a due Reminder and an earlier closed Move with a Deposit case.
+- `POST /api/v1/test/sign-in` signs you in as that Renter and sets a `ce_session` cookie. It works on local and staging only; anywhere else it answers 404.
+- After changing the schema, run `pnpm --filter @clean-exit/api db:generate` and commit the new migration with it. Never edit a migration that has been merged.
+
+Times are stored as ISO 8601 text in UTC and calendar dates as `YYYY-MM-DD`. Money is integer cents. Enums are checked by the database with the same values as the shared Zod schemas. The four Better Auth tables (`renter`, `session`, `account`, `verification`) keep the column types its Drizzle adapter expects, which means epoch-millisecond timestamps.
+
 ## Commands
 
 | Command          | What it does                                              |
 | ---------------- | --------------------------------------------------------- |
 | `pnpm dev`       | Runs the web app and the API together                     |
+| `pnpm db:reset`  | Rebuilds the local database with the seeded Renter        |
 | `pnpm typecheck` | Type checks every package                                 |
 | `pnpm lint`      | Lints the whole repo                                      |
 | `pnpm test`      | Runs all tests (API tests run inside the Workers runtime) |

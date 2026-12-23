@@ -1,17 +1,24 @@
 import { Hono } from "hono";
 import type { HealthResponse } from "@clean-exit/shared";
-import type { Env } from "./env";
+import type { AppEnv } from "./app-env";
+import { pingDatabase } from "./db/ping";
 import { handleError, requestLogging } from "./observability/request-logging";
-
-type AppEnv = { Bindings: Env; Variables: { requestId: string } };
+import { testSignIn } from "./test-sign-in/route";
 
 // Version 1 of the API. Routes are added here and served under /api/v1.
 const v1 = new Hono<AppEnv>();
 
-v1.get("/health", (c) => {
-  const body: HealthResponse = { status: "ok", version: c.env.BUILD_VERSION };
-  return c.json(body);
+v1.get("/health", async (c) => {
+  const db = await pingDatabase(c.env.DB);
+  const body: HealthResponse = {
+    status: db === "reachable" ? "ok" : "degraded",
+    version: c.env.BUILD_VERSION,
+    database: db,
+  };
+  return c.json(body, db === "reachable" ? 200 : 503);
 });
+
+v1.route("/test", testSignIn);
 
 // The Worker's app. Logging and error handling sit on the outer app, so every
 // request is logged, including ones outside /api/v1.

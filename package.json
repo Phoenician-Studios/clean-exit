@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @clean-exit/api --filter @clean-exit/web dev",
+    "db:reset": "pnpm --filter @clean-exit/api db:reset",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r --no-bail typecheck",
     "lint": "eslint .",

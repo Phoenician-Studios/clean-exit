@@ -6,6 +6,9 @@ declare namespace Cloudflare {
   interface GlobalProps {
     mainModule: typeof import("../src/index");
   }
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface Env extends WorkerEnv {}
+  interface Env extends WorkerEnv {
+    /** Set by vitest.config.ts for tests only. */
+    TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
+    TEST_SEEDS: string[];
+  }
 }
