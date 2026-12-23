@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  countdownLabel,
   depositStatus,
   filterByOrigin,
   formatDue,
@@ -49,15 +48,6 @@ describe("PHASE_TONES", () => {
   it("gives every Phase its own colour", () => {
     const tones = PHASES.map((p) => PHASE_TONES[p]);
     expect(new Set(tones).size).toBe(PHASES.length);
-  });
-});
-
-describe("countdownLabel", () => {
-  it("counts down, says today and counts up after Moving Day", () => {
-    expect(countdownLabel(26)).toBe("26 days until Moving Day");
-    expect(countdownLabel(1)).toBe("1 day until Moving Day");
-    expect(countdownLabel(0)).toBe("Moving Day is today");
-    expect(countdownLabel(-1)).toBe("Moved out 1 day ago");
   });
 });
 

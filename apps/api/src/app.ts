@@ -3,6 +3,7 @@ import type { HealthResponse } from "@clean-exit/shared";
 import type { AppEnv } from "./app-env";
 import { pingDatabase } from "./db/ping";
 import { handleError, requestLogging } from "./observability/request-logging";
+import { depositRoutes } from "./deposit/routes";
 import { leaseRoutes } from "./lease/routes";
 import { moveRoutes } from "./moves/routes";
 import { planRoutes } from "./plan/routes";
@@ -25,6 +26,7 @@ v1.route("/test", testSignIn);
 v1.route("/moves", moveRoutes);
 v1.route("/", planRoutes);
 v1.route("/", leaseRoutes);
+v1.route("/", depositRoutes);
 
 // The Worker's app. Logging and error handling sit on the outer app, so every
 // request is logged, including ones outside /api/v1.

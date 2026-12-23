@@ -1,10 +1,10 @@
 import { addDays, daysBetween, type TaskSpec } from "@clean-exit/shared";
-import { plural } from "../ui/format";
 
 // Rules the real screens share now live with them. Re-exported so the sketches keep one import.
 export { PHASES, PHASE_TONES, phaseFor, type Phase } from "../move/phase";
 export { filterByOrigin, groupByWeek, weekLabel, type WeekGroup } from "../plan/model";
 export { formatDate, formatDue, formatMoney, parseDollars, plural } from "../ui/format";
+export { countdownLabel } from "../today/model";
 
 /**
  * The rules behind the screen sketches: countdowns, phases, grouping and deposit
@@ -22,12 +22,6 @@ export interface SketchTask extends Pick<TaskSpec, "title" | "why" | "dueDate" |
   id: string;
   origin: TaskOrigin;
   status: TaskStatus;
-}
-
-export function countdownLabel(daysLeft: number): string {
-  if (daysLeft === 0) return "Moving Day is today";
-  if (daysLeft < 0) return `Moved out ${plural(-daysLeft, "day")} ago`;
-  return `${plural(daysLeft, "day")} until Moving Day`;
 }
 
 /**
