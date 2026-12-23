@@ -1,4 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Shared code runs in browsers and Workers, so Node's types come in only where a test
+    // asks for them with a reference comment.
+    "types": []
+  },
   "include": ["src"]
 }

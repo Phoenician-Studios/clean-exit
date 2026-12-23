@@ -16,6 +16,10 @@ One pnpm workspace, all TypeScript:
 
 The API and the web app import request and response shapes from `@clean-exit/shared`, so a change to a shape fails the type check on both sides until they agree.
 
+### State Facts
+
+The renter law the app relies on lives in `packages/shared/src/state-law`, one typed entry per fact with its statute link, effective date, version and the date it was last checked against the official text. Change a fact there and bump its version. `seed.test.ts` keeps `packages/shared/seeds/state-facts.sql` in step with the data: after a change, rebuild it with `pnpm --filter @clean-exit/shared exec vitest run -u src/state-law` and commit both. CI fails if they drift apart.
+
 ## Setup
 
 Requirements: Node 22 (see `.nvmrc`) and pnpm 10 (`corepack enable` picks up the pinned version).

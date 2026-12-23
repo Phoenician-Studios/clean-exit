@@ -11,9 +11,12 @@ import {
   type PlanInput,
   type SavedTask,
 } from "./generate";
-import { STATE_RULES } from "./state-rules";
+import type { NoticePeriod } from "../state-law";
 
 const TODAY = "2027-01-04";
+const DAYS_30: NoticePeriod = { unit: "day", amount: 30 };
+// Texas notice is one calendar month: from May 30 to the early() lease end of June 30.
+const EXPECTED_TX_NOTICE_DAYS = 31;
 
 /** The seeded Texas Renter: moving in 30 days, lease ends the same day, 60 days' notice. */
 const SEEDED: PlanInput = {
@@ -124,10 +127,10 @@ describe("send_notice", () => {
       generatePlan(early({ answers: [{ question: "notice_days", notStated: true, value: null }] })),
       "send_notice",
     );
-    const tx = STATE_RULES.find((r) => r.state === "TX")!;
-    expect(t.offsetDays).toBe(-tx.defaultNoticeDays);
+    expect(t.offsetDays).toBe(-EXPECTED_TX_NOTICE_DAYS);
     expect(t.dateSource).toEqual({ kind: "state_rule", state: "TX" });
-    expect(t.why).toContain(`${tx.defaultNoticeDays} days`);
+    expect(t.why).toContain("one-month notice");
+    expect(t.why).toContain(`${EXPECTED_TX_NOTICE_DAYS} days`);
   });
 
   it("uses a generic default for a state with no rule yet", () => {
@@ -364,8 +367,8 @@ describe("diffPlan", () => {
       answers: [{ question: "notice_days", notStated: true, value: null }],
     });
     const rules = [
-      { state: "TX", defaultNoticeDays: 30, defaultNoticeSource: "a 30-day default" },
-      { state: "OK", defaultNoticeDays: 30, defaultNoticeSource: "a 30-day default" },
+      { state: "TX", defaultNotice: DAYS_30, defaultNoticeSource: "a 30-day default" },
+      { state: "OK", defaultNotice: DAYS_30, defaultNoticeSource: "a 30-day default" },
     ];
     const saved = save(generatePlan({ ...notStated, stateRules: rules }));
     const moved = generatePlan({

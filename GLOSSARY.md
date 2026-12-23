@@ -88,6 +88,10 @@ _Avoid_: Manual task, user task
 A fixed condition that adds or dates **Tasks** from facts about the **Move**: its **Lease Answers**, the distance between homes, a change of state, or pets.
 _Avoid_: Automation, logic, trigger
 
+**State Fact**:
+One fact from a state's renter law that the **Plan** or the **Deposit** screens rely on, such as how long the landlord has to return the **Deposit**, with a link to the official statute and the date it was last checked against it.
+_Avoid_: State rule (a **Rule** is something else), legal data
+
 **Reminder**:
 A prompt to the **Renter** at a set time about a **Task** or about **Moving Day**.
 _Avoid_: Notification, alert

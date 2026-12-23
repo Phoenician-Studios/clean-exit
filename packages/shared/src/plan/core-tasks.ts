@@ -139,7 +139,7 @@ export const CORE_TASKS = [
     title: "Return your keys and give your forwarding address",
     why: "In Texas, the landlord doesn't have to return your deposit until you give a forwarding address in writing.",
     howTo:
-      "Hand back every key, fob and remote, and get a receipt. Give your new address in writing (email counts if your lease allows it) and keep a copy. This starts the deposit clock.",
+      "Hand back every key, fob and remote, and get a receipt. Give your new address in writing and keep a copy. Your landlord has 30 days from the day you move out to return the deposit or send a list of deductions, but they don't have to pay until they have your address.",
     anchor: "move_out",
     offsetDays: 0,
     ifPastDue: "due_today",

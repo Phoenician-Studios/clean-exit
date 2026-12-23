@@ -3,7 +3,8 @@ import { LeaseQuestionKey, type LeaseAnswer, type LeaseAnswerValues } from "../l
 import { CORE_TASKS } from "./core-tasks";
 import { addDays } from "./dates";
 import { LIBRARY_TASKS } from "./library-tasks";
-import { StateCode, stateRuleFor, type StateRule } from "./state-rules";
+import { StateCode } from "../state-law";
+import { noticeDaysBefore, stateRuleFor, type StateRule } from "./state-rules";
 import { MoveFact, TaskAnchor, type TaskTemplate } from "./task-template";
 
 /** What the plan needs to know about a Move. */
@@ -91,7 +92,7 @@ const RULES: Record<string, Rule> = {
       noticeDays = days.value;
       next.dateSource = { kind: "lease_answer", key: "notice_days" };
     } else {
-      noticeDays = ctx.state.defaultNoticeDays;
+      noticeDays = noticeDaysBefore(ctx.anchorDate(next.anchor), ctx.state.defaultNotice);
       next.dateSource = { kind: "state_rule", state: ctx.state.state };
       next.why += ` Your lease doesn't say how much notice, so this uses ${ctx.state.defaultNoticeSource} (${noticeDays} days).`;
     }
