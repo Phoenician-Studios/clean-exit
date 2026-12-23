@@ -14,7 +14,7 @@ import {
   type SketchTask,
   type TaskStatus,
 } from "./model";
-import { PhaseTrack } from "./phase";
+import { PhaseTrack } from "../move/phase-badge";
 import { Screen, useSamplePlan } from "./screen";
 import { ErrorState, LoadingState, OfflineBanner, type SketchState } from "./states";
 

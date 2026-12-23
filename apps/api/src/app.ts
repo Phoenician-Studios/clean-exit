@@ -3,6 +3,8 @@ import type { HealthResponse } from "@clean-exit/shared";
 import type { AppEnv } from "./app-env";
 import { pingDatabase } from "./db/ping";
 import { handleError, requestLogging } from "./observability/request-logging";
+import { moveRoutes } from "./moves/routes";
+import { planRoutes } from "./plan/routes";
 import { testSignIn } from "./test-sign-in/route";
 
 // Version 1 of the API. Routes are added here and served under /api/v1.
@@ -19,6 +21,8 @@ v1.get("/health", async (c) => {
 });
 
 v1.route("/test", testSignIn);
+v1.route("/moves", moveRoutes);
+v1.route("/", planRoutes);
 
 // The Worker's app. Logging and error handling sit on the outer app, so every
 // request is logged, including ones outside /api/v1.

@@ -13,7 +13,7 @@ import {
   type SketchTask,
   type TaskOrigin,
 } from "./model";
-import { PhaseBadge } from "./phase";
+import { PhaseBadge } from "../move/phase-badge";
 import { Screen, useSamplePlan } from "./screen";
 import { ErrorState, LoadingState, OfflineBanner, type SketchState } from "./states";
 
