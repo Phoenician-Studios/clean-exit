@@ -20,6 +20,8 @@ export async function loadSeeds(): Promise<void> {
  */
 export async function clearData(): Promise<void> {
   await env.DB.batch(
-    ["renter", "verification", "state_fact", "job"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)),
+    ["renter", "verification", "state_fact", "letter_template", "job"].map((t) =>
+      env.DB.prepare(`DELETE FROM ${t}`),
+    ),
   );
 }

@@ -2,6 +2,7 @@ export * from "./deposit";
 export * from "./errors";
 export * from "./health";
 export * from "./lease";
+export * from "./letters";
 export * from "./move";
 export * from "./plan";
 export * from "./reminders";

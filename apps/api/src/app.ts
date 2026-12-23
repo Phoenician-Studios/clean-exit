@@ -4,6 +4,7 @@ import type { AppEnv } from "./app-env";
 import { pingDatabase } from "./db/ping";
 import { handleError, requestLogging } from "./observability/request-logging";
 import { leaseRoutes } from "./lease/routes";
+import { letterRoutes } from "./letters/routes";
 import { moveRoutes } from "./moves/routes";
 import { planRoutes } from "./plan/routes";
 import { libraryRoutes } from "./plan/library-routes";
@@ -27,6 +28,7 @@ v1.route("/moves", moveRoutes);
 v1.route("/", planRoutes);
 v1.route("/", leaseRoutes);
 v1.route("/", libraryRoutes);
+v1.route("/", letterRoutes);
 
 // The Worker's app. Logging and error handling sit on the outer app, so every
 // request is logged, including ones outside /api/v1.

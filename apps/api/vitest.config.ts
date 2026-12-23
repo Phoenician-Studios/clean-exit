@@ -18,6 +18,7 @@ export default defineConfig(async () => {
             TEST_MIGRATIONS: migrations,
             TEST_SEEDS: [
               seed("../../packages/shared/seeds/state-facts.sql"),
+              seed("../../packages/shared/seeds/letter-templates.sql"),
               seed("seeds/dev-renter.sql"),
             ],
           },

@@ -75,9 +75,14 @@ export function PlanScreen() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold md:text-3xl">Your plan</h1>
         {move && plan.data && plan.data.tasks.length > 0 && (
-          <Link to="/plan/add" className={buttonClass("secondary")}>
-            Add a task
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/letters" className={buttonClass("quiet")}>
+              Letters
+            </Link>
+            <Link to="/plan/add" className={buttonClass("secondary")}>
+              Add a task
+            </Link>
+          </div>
         )}
       </div>
       {content}
