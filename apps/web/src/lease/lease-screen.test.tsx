@@ -276,6 +276,33 @@ describe("Lease Questions screen", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it("keeps a saved answer when an older refresh finishes after the save", async () => {
+    let finishRefresh: (res: Response) => void = () => {};
+    let refreshing = false;
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/lease": () =>
+        refreshing ? new Promise<Response>((r) => (finishRefresh = r)) : leaseOk(),
+      "PUT /api/v1/moves/move-1/lease": saveOk,
+    });
+    const { client } = renderScreen();
+    const deposit = await screen.findByRole("group", { name: "How much is your deposit?" });
+
+    // A refresh starts, reading the answers as they are before the save.
+    refreshing = true;
+    void client.invalidateQueries({ queryKey: ["lease", "move-1"] });
+    await userEvent.type(within(deposit).getByRole("textbox"), "900");
+    await userEvent.click(screen.getByRole("button", { name: "Save answers" }));
+    await screen.findByText("Saved. Your plan will update to match your lease.");
+
+    await act(async () => {
+      finishRefresh(leaseOk());
+      // Give the stale response time to reach the cache, if it's going to.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(within(deposit).getByRole<HTMLInputElement>("textbox").value).toBe("900");
+  });
+
   describe("on a phone", () => {
     it("asks one question at a time, saving each answer on Next", async () => {
       usePhoneWidth();

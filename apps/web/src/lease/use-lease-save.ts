@@ -18,6 +18,9 @@ export function useLeaseSave(moveId: string) {
     setFailed(false);
     try {
       const saved = await saveLeaseAnswers(moveId, answers);
+      // A refresh that read the answers before this save could land after it and bring the
+      // old answers back, so drop any that is still running before installing these.
+      await queryClient.cancelQueries({ queryKey: leaseQueryKey(moveId) });
       queryClient.setQueryData<LeaseAnswersResponse>(leaseQueryKey(moveId), saved);
       return true;
     } catch {
