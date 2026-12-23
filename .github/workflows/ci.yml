@@ -37,3 +37,9 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+      # Catches a broken staging config before Workers Builds tries to deploy it.
+      - name: Staging build
+        run: |
+          pnpm --filter @clean-exit/web build
+          pnpm --filter @clean-exit/api build:staging

@@ -22,4 +22,34 @@
       "migrations_dir": "migrations",
     },
   ],
+  "env": {
+    // Private staging (CE-12, ADR 0009). Workers Builds deploys it on every merge to main
+    // with `pnpm run deploy:staging`, and it serves the web app as well as the API.
+    // Cloudflare Access keeps it to Clement. docs/staging.md has the settings.
+    "staging": {
+      "name": "clean-exit-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        // The deploy script sets this to the commit it deployed.
+        "BUILD_VERSION": "unknown",
+        "ENVIRONMENT": "staging",
+      },
+      // The built web app. /api/* goes to the Worker; any other path that isn't a file gets
+      // index.html, so the app's own routes work on reload.
+      "assets": {
+        "directory": "../web/dist",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*"],
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "clean-exit-staging",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+  },
 }

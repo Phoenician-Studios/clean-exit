@@ -10,7 +10,7 @@ One pnpm workspace, all TypeScript:
 
 | Path              | What it is                                                                                          |
 | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `apps/web`        | React 19 web app (Vite, React Router, TanStack Query, Tailwind). Deployed to Cloudflare Pages.      |
+| `apps/web`        | React 19 web app (Vite, React Router, TanStack Query, Tailwind). The API Worker serves its build.   |
 | `apps/api`        | Hono API on a Cloudflare Worker. Serves `/api/v1/*` and runs background jobs from its cron trigger. |
 | `packages/shared` | Zod schemas and types shared by the web app and the API.                                            |
 
@@ -119,6 +119,7 @@ The API writes one JSON line per request (request id, method, route pattern, sta
 - [Confluence space CE](https://studioartemis.atlassian.net/wiki/spaces/CE): overview, decision records and glossary
 - [GLOSSARY.md](GLOSSARY.md): the words we use for the product, in code and in conversation
 - [docs/adr](docs/adr): architecture decision records
+- [docs/staging.md](docs/staging.md): the private staging site, how it deploys and how to get in
 
 ## Working on it
 
