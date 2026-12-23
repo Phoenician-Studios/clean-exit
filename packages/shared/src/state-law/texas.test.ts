@@ -17,9 +17,13 @@ describe("TEXAS_FACTS", () => {
     }
   });
 
+  it("has every value checked against the official text before it reaches a Renter", () => {
+    for (const fact of TEXAS_FACTS) expect(fact.checkedOn, fact.key).not.toBeNull();
+  });
+
   it("never dates a check before the law took effect, or in the future", () => {
     for (const fact of TEXAS_FACTS) {
-      if (fact.checkedOn === null) continue;
+      if (fact.checkedOn === null) continue; // Caught by the test above.
       expect(fact.checkedOn >= fact.effectiveDate).toBe(true);
       expect(fact.checkedOn <= new Date().toISOString().slice(0, 10)).toBe(true);
     }

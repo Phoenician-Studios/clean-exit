@@ -3,8 +3,8 @@ import type { StateFact } from "./fact";
 const CHAPTER_91 = "https://statutes.capitol.texas.gov/Docs/PR/htm/PR.91.htm";
 const CHAPTER_92 = "https://statutes.capitol.texas.gov/Docs/PR/htm/PR.92.htm";
 
-/** Chapter 92 was compared with the Legislature's own copy of the code on this date. */
-const CHECKED_CHAPTER_92 = "2026-12-23";
+/** Every value below was compared with the Legislature's own text of the code on this date. */
+const CHECKED_ON = "2026-12-23";
 
 /**
  * Texas renter law, from Property Code chapter 92 subchapter C (deposits) and section
@@ -21,7 +21,7 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_92}#92.103`,
     effectiveDate: "1996-01-01",
     version: 1,
-    checkedOn: CHECKED_CHAPTER_92,
+    checkedOn: CHECKED_ON,
   },
   {
     state: "TX",
@@ -33,7 +33,7 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_92}#92.104`,
     effectiveDate: "1984-01-01",
     version: 1,
-    checkedOn: CHECKED_CHAPTER_92,
+    checkedOn: CHECKED_ON,
   },
   {
     state: "TX",
@@ -45,7 +45,7 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_92}#92.107`,
     effectiveDate: "1984-01-01",
     version: 1,
-    checkedOn: CHECKED_CHAPTER_92,
+    checkedOn: CHECKED_ON,
   },
   {
     state: "TX",
@@ -57,7 +57,7 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_92}#92.109`,
     effectiveDate: "1984-01-01",
     version: 1,
-    checkedOn: CHECKED_CHAPTER_92,
+    checkedOn: CHECKED_ON,
   },
   {
     state: "TX",
@@ -69,7 +69,7 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_92}#92.104`,
     effectiveDate: "1993-09-01",
     version: 1,
-    checkedOn: CHECKED_CHAPTER_92,
+    checkedOn: CHECKED_ON,
   },
   {
     state: "TX",
@@ -81,8 +81,7 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_91}#91.001`,
     effectiveDate: "1985-08-26",
     version: 1,
-    // Read from secondary copies only; the official site isn't reachable from our build yet.
-    checkedOn: null,
+    checkedOn: CHECKED_ON,
   },
   {
     state: "TX",
@@ -94,6 +93,6 @@ export const TEXAS_FACTS = [
     statuteUrl: `${CHAPTER_92}#92.108`,
     effectiveDate: "1984-01-01",
     version: 1,
-    checkedOn: CHECKED_CHAPTER_92,
+    checkedOn: CHECKED_ON,
   },
 ] as const satisfies readonly StateFact[];
