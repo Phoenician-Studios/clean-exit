@@ -35,11 +35,11 @@ function mockApi(handlers: Record<string, () => Response | Promise<Response>>) {
   );
 }
 
-function renderScreen() {
+function renderScreen(path = "/letters") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <LettersScreen />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -104,5 +104,22 @@ describe("Letters screen", () => {
         .getAttribute("href"),
     ).toBe("/letters/forwarding_address");
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("opens the Move chosen with ?move=, and keeps it in its links", async () => {
+    mockApi({
+      "GET /api/v1/moves": () =>
+        json(200, {
+          moves: [
+            { id: "move-1", movingDay: "2027-02-06", status: "planning" },
+            { id: "move-2", movingDay: "2027-09-01", status: "planning" },
+          ],
+        }),
+      "GET /api/v1/moves/move-2/letters": () => json(200, { ...LETTERS, sent: [] }),
+    });
+    renderScreen("/letters?move=move-2");
+
+    const link = await screen.findByRole("link", { name: "Write: Notice that you're moving out" });
+    expect(link.getAttribute("href")).toBe("/letters/notice?move=move-2");
   });
 });

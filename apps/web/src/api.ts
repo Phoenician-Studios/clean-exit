@@ -1,4 +1,4 @@
-import { ApiErrorResponse, HealthResponse } from "@clean-exit/shared";
+import { ApiErrorResponse } from "@clean-exit/shared";
 
 /** A response that wasn't a success, with its status and the API's error code when it sent one. */
 export class ApiRequestError extends Error {
@@ -40,8 +40,4 @@ export const NO_CONTENT = { parse: (): void => undefined };
  */
 export function retryUnlessSignedOut(failures: number, err: unknown): boolean {
   return !isSignedOut(err) && failures < 2;
-}
-
-export function fetchHealth(): Promise<HealthResponse> {
-  return send("/health", HealthResponse);
 }

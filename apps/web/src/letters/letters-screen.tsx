@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { useCurrentMove } from "../move/use-current-move";
+import { useChosenMove, useMoveLink } from "../move/use-current-move";
 import { buttonClass, Card, EmptyState, LoadFailed, LoadingState } from "../ui";
 import { formatDate } from "../ui/format";
 import { fetchLetters, lettersQueryKey } from "./api";
@@ -12,7 +12,8 @@ import { lastSent } from "./model";
 
 /** The letters a Renter can send for their Move, and which they've sent. */
 export function LettersScreen() {
-  const { moves, move } = useCurrentMove();
+  const { moves, move } = useChosenMove();
+  const linkTo = useMoveLink();
   const letters = useQuery({
     queryKey: lettersQueryKey(move?.id ?? ""),
     queryFn: () => fetchLetters(move!.id),
@@ -49,7 +50,7 @@ export function LettersScreen() {
                   {last ? `Sent on ${formatDate(last.sentOn)}` : "Not sent yet"}
                 </p>
                 <Link
-                  to={`/letters/${template.kind}`}
+                  to={linkTo(`/letters/${template.kind}`)}
                   className={buttonClass(last ? "secondary" : "primary")}
                   aria-label={`${last ? "Write again" : "Write"}: ${template.title}`}
                 >
@@ -67,7 +68,7 @@ export function LettersScreen() {
     <main className="@container mx-auto max-w-5xl space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold md:text-3xl">Letters</h1>
-        <Link to="/plan" className={buttonClass("quiet")}>
+        <Link to={linkTo("/plan")} className={buttonClass("quiet")}>
           Back to your plan
         </Link>
       </div>

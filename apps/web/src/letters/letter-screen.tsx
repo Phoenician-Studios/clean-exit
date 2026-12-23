@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { useCurrentMove } from "../move/use-current-move";
+import { useChosenMove, useMoveLink } from "../move/use-current-move";
 import { buttonClass, EmptyState, LoadFailed, LoadingState } from "../ui";
 import { fetchLetters, lettersQueryKey } from "./api";
 import { LetterEditor } from "./letter-editor";
@@ -13,7 +13,8 @@ import { LetterEditor } from "./letter-editor";
 /** One letter at /letters/:kind, filled in from the Move. */
 export function LetterScreen() {
   const kind = LetterKind.safeParse(useParams().kind);
-  const { moves, move } = useCurrentMove();
+  const { moves, move } = useChosenMove();
+  const linkTo = useMoveLink();
   const letters = useQuery({
     queryKey: lettersQueryKey(move?.id ?? ""),
     queryFn: () => fetchLetters(move!.id),
@@ -62,7 +63,7 @@ export function LetterScreen() {
     <main className="@container mx-auto max-w-5xl space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold md:text-3xl">{template?.title ?? "Letter"}</h1>
-        <Link to="/letters" className={buttonClass("quiet")}>
+        <Link to={linkTo("/letters")} className={buttonClass("quiet")}>
           All letters
         </Link>
       </div>
