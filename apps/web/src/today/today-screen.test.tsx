@@ -264,7 +264,11 @@ describe("Today screen", () => {
     expect(screen.getByText(/You got back \$900\.00 of \$1,200\.00/)).toBeTruthy();
     expect(screen.getByText("Moved out 60 days ago")).toBeTruthy();
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.queryByRole("link", { name: "See your whole plan" })).toBeNull();
+    // Links from here keep the chosen Move, so its Plan opens rather than the current one.
+    expect(screen.getByRole("link", { name: "See your whole plan" }).getAttribute("href")).toBe(
+      "/plan?move=move-old",
+    );
+    expect(screen.queryByRole("link", { name: "Answer the lease questions" })).toBeNull();
     expect(await axeViolations(container)).toEqual([]);
   });
 

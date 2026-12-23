@@ -2,10 +2,10 @@ import type { MoveSummary, PlanResponse } from "@clean-exit/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Home } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { useCurrentMove } from "../move/use-current-move";
+import { MOVE_PARAM, useChosenMove, useMoveLink } from "../move/use-current-move";
 import { fetchPlan } from "../plan/api";
 import { planQueryKey } from "../plan/query-keys";
 import { useRenterToday } from "../plan/use-renter-today";
@@ -22,8 +22,7 @@ import { TodayTasks } from "./today-tasks";
  * the Renter's other Moves.
  */
 export function TodayScreen() {
-  const [params] = useSearchParams();
-  const { moves, move } = useCurrentMove(params.get("move"));
+  const { moves, move } = useChosenMove();
   const plan = useQuery({
     queryKey: planQueryKey(move?.id ?? ""),
     queryFn: () => fetchPlan(move!.id),
@@ -75,6 +74,7 @@ function TodayView({
   otherMoves: MoveSummary[];
 }) {
   const today = useRenterToday(plan.timeZone);
+  const linkTo = useMoveLink();
   const movedOut = move.status !== "planning";
 
   return (
@@ -88,19 +88,18 @@ function TodayView({
           <TodayTasks plan={plan} today={today} />
         )}
         <div className="space-y-6">
-          {/* The Plan screen shows the current Move, so it's only linked from that one. */}
-          {!movedOut && (
-            <Card title="Your move">
-              <div className="flex flex-col items-start gap-2">
-                <Link to="/plan" className={buttonClass("secondary")}>
-                  See your whole plan
-                </Link>
-                <Link to="/lease" className={buttonClass("quiet")}>
+          <Card title="Your move">
+            <div className="flex flex-col items-start gap-2">
+              <Link to={linkTo("/plan")} className={buttonClass("secondary")}>
+                See your whole plan
+              </Link>
+              {!movedOut && (
+                <Link to={linkTo("/lease")} className={buttonClass("quiet")}>
                   Answer the lease questions
                 </Link>
-              </div>
-            </Card>
-          )}
+              )}
+            </div>
+          </Card>
           {/* The Reminders lane puts its opt-in card here. */}
           {otherMoves.length > 0 && <OtherMoves moves={otherMoves} />}
         </div>
@@ -133,7 +132,10 @@ function OtherMoves({ moves }: { moves: MoveSummary[] }) {
         <ul className="space-y-2">
           {moves.map((m) => (
             <li key={m.id}>
-              <Link to={`/?move=${encodeURIComponent(m.id)}`} className={buttonClass("quiet")}>
+              <Link
+                to={`/?${new URLSearchParams({ [MOVE_PARAM]: m.id }).toString()}`}
+                className={buttonClass("quiet")}
+              >
                 Move on {formatDate(m.movingDay)}
               </Link>
             </li>

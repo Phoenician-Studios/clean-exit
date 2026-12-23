@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { useCurrentMove } from "../move/use-current-move";
+import { useChosenMove, useMoveLink } from "../move/use-current-move";
 import {
   Banner,
   Button,
@@ -30,7 +30,7 @@ type Errors = Partial<Record<LeaseQuestionKey, string>>;
 
 /** The Lease Questions screen: six questions about the Renter's lease, any of them skippable. */
 export function LeaseScreen() {
-  const { moves, move } = useCurrentMove();
+  const { moves, move } = useChosenMove();
   const lease = useQuery({
     queryKey: leaseQueryKey(move?.id ?? ""),
     queryFn: () => fetchLeaseAnswers(move!.id),
@@ -165,6 +165,7 @@ function AllQuestions({
   saving,
   saveFailed,
 }: LayoutProps) {
+  const linkTo = useMoveLink();
   const [status, setStatus] = useState<"idle" | "saved" | "nothing">("idle");
 
   // "Saved" only describes the answers as they were sent, so any later change clears it.
@@ -211,7 +212,7 @@ function AllQuestions({
         <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : "Save answers"}
         </Button>
-        <Link to="/plan" className={buttonClass("secondary")}>
+        <Link to={linkTo("/plan")} className={buttonClass("secondary")}>
           {status === "saved" ? "Go to your plan" : "Skip for now"}
         </Link>
       </div>
@@ -230,6 +231,7 @@ function OneAtATime({
   saving,
   saveFailed,
 }: LayoutProps) {
+  const linkTo = useMoveLink();
   const [step, setStep] = useState(0);
   const [finished, setFinished] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -263,7 +265,7 @@ function OneAtATime({
           All done
         </h2>
         <Banner tone="success">Your answers are saved. Your plan will update to match.</Banner>
-        <Link to="/plan" className={buttonClass()}>
+        <Link to={linkTo("/plan")} className={buttonClass()}>
           Go to your plan
         </Link>
       </div>
@@ -300,7 +302,7 @@ function OneAtATime({
             Back
           </Button>
         )}
-        <Link to="/plan" className={buttonClass("quiet")}>
+        <Link to={linkTo("/plan")} className={buttonClass("quiet")}>
           Skip for now
         </Link>
       </div>

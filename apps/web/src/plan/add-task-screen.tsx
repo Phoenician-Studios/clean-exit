@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { useCurrentMove } from "../move/use-current-move";
+import { useChosenMove, useMoveLink } from "../move/use-current-move";
 import { Banner, buttonClass, Card, EmptyState, LoadFailed, LoadingState } from "../ui";
 import { groupOffers } from "./add-task";
 import { fetchLibrary } from "./api";
@@ -17,7 +17,8 @@ import { useRenterToday } from "./use-renter-today";
 
 /** Adds a Task to the Plan: one the Renter writes, or one from the library. */
 export function AddTaskScreen() {
-  const { moves, move } = useCurrentMove();
+  const { moves, move } = useChosenMove();
+  const linkTo = useMoveLink();
   const library = useQuery({
     queryKey: libraryQueryKey(move?.id ?? ""),
     queryFn: () => fetchLibrary(move!.id),
@@ -50,7 +51,7 @@ export function AddTaskScreen() {
     <main className="mx-auto max-w-3xl space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold md:text-3xl">Add a task</h1>
-        <Link to="/plan" className={buttonClass("quiet")}>
+        <Link to={linkTo("/plan")} className={buttonClass("quiet")}>
           Back to your plan
         </Link>
       </div>
@@ -61,6 +62,7 @@ export function AddTaskScreen() {
 
 function AddTaskForms({ moveId, library }: { moveId: string; library: LibraryResponse }) {
   const navigate = useNavigate();
+  const linkTo = useMoveLink();
   const today = useRenterToday(library.timeZone);
   const { add, saving, failed } = useAddTask(moveId);
   const groups = groupOffers(library.tasks);
@@ -83,7 +85,7 @@ function AddTaskForms({ moveId, library }: { moveId: string; library: LibraryRes
             busy={saving.has("custom")}
             onSubmit={async (fields) => {
               const added = await add({ kind: "custom", ...fields });
-              if (added) void navigate("/plan");
+              if (added) void navigate(linkTo("/plan"));
             }}
           />
         </div>

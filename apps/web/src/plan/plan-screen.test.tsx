@@ -110,11 +110,11 @@ function patchFor(id: string) {
   };
 }
 
-function renderScreen() {
+function renderScreen(path = "/plan") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <PlanScreen />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -507,5 +507,23 @@ describe("Plan screen", () => {
 
     expect(await screen.findByText(/couldn't save that change/i)).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Return the cable box" })).toBeTruthy();
+  });
+
+  it("opens the Move chosen with ?move=, and keeps it in its links", async () => {
+    mockApi({
+      "GET /api/v1/moves": () =>
+        json(200, {
+          moves: [
+            { id: "move-1", movingDay: PLAN.movingDay, status: "planning" },
+            { id: "move-2", movingDay: "2027-09-01", status: "planning" },
+          ],
+        }),
+      "GET /api/v1/moves/move-2/tasks": () => json(200, { ...PLAN, moveId: "move-2" }),
+    });
+    renderScreen("/plan?move=move-2");
+
+    expect((await screen.findByRole("link", { name: "Add a task" })).getAttribute("href")).toBe(
+      "/plan/add?move=move-2",
+    );
   });
 });

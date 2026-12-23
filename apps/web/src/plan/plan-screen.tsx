@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
-import { useCurrentMove } from "../move/use-current-move";
+import { useChosenMove, useMoveLink } from "../move/use-current-move";
 import { buttonClass, EmptyState, LoadFailed, LoadingState } from "../ui";
 import { fetchPlan } from "./api";
 import { PlanView } from "./plan-view";
@@ -13,7 +13,8 @@ import { useTaskChanges } from "./use-task-changes";
 
 /** The Plan screen: loads the Renter's current Move and shows its Plan. */
 export function PlanScreen() {
-  const { moves, move } = useCurrentMove();
+  const { moves, move } = useChosenMove();
+  const linkTo = useMoveLink();
   const plan = useQuery({
     queryKey: planQueryKey(move?.id ?? ""),
     queryFn: () => fetchPlan(move!.id),
@@ -49,7 +50,7 @@ export function PlanScreen() {
         tone="violet"
         title="Your plan has no tasks yet"
         action={
-          <Link to="/plan/add" className={buttonClass()}>
+          <Link to={linkTo("/plan/add")} className={buttonClass()}>
             Add a task
           </Link>
         }
@@ -75,7 +76,7 @@ export function PlanScreen() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold md:text-3xl">Your plan</h1>
         {move && plan.data && plan.data.tasks.length > 0 && (
-          <Link to="/plan/add" className={buttonClass("secondary")}>
+          <Link to={linkTo("/plan/add")} className={buttonClass("secondary")}>
             Add a task
           </Link>
         )}
