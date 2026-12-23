@@ -13,6 +13,7 @@ import {
   Card,
   EmptyState,
   TaskRow,
+  TextArea,
   TextField,
   TOAST_MS,
   ToastProvider,
@@ -124,7 +125,32 @@ describe("TextField", () => {
   });
 });
 
+describe("TextArea", () => {
+  it("links its hint and error to the text box, like TextField", () => {
+    render(<TextArea label="Notes" hint="Only you see these." error="Keep notes shorter." />);
+    const box = screen.getByLabelText("Notes");
+
+    expect(box.tagName).toBe("TEXTAREA");
+    expect(box.getAttribute("aria-invalid")).toBe("true");
+    const described = (box.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["Only you see these.", "Keep notes shorter."]);
+  });
+});
+
 describe("TaskRow", () => {
+  it("describes a task with no why line by its date alone", () => {
+    render(
+      <TaskRow title="Return keys" due="Due Fri, Mar 6" done={false} onDoneChange={() => {}} />,
+    );
+    const checkbox = screen.getByRole("checkbox", { name: "Return keys" });
+    const described = (checkbox.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["Due Fri, Mar 6"]);
+  });
+
   it("names the checkbox by the task and describes it with the why line and date", async () => {
     const user = userEvent.setup();
     const onDoneChange = vi.fn();

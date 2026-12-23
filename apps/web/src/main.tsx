@@ -6,6 +6,7 @@ import { retryUnlessSignedOut } from "./api";
 import { DesignGallery } from "./routes/design";
 import { LeaseFinder } from "./routes/lease-finder";
 import { LeaseScreen } from "./lease/lease-screen";
+import { AddTaskScreen } from "./plan/add-task-screen";
 import { PlanScreen } from "./plan/plan-screen";
 import { TodayScreen } from "./today/today-screen";
 import { ScreenSketches } from "./routes/sketches";
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
   // Its own page until the lease questions screen (CE-36) exists to host it.
   { path: "/lease-finder", element: <LeaseFinder /> },
   { path: "/plan", element: <PlanScreen /> },
+  { path: "/plan/add", element: <AddTaskScreen /> },
   { path: "/lease", element: <LeaseScreen /> },
   { path: "/design", element: <DesignGallery /> },
   { path: "/sketches", element: <ScreenSketches /> },

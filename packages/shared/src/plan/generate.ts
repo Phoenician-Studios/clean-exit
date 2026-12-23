@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LeaseQuestionKey, type LeaseAnswer, type LeaseAnswerValues } from "../lease/answers";
 import { CORE_TASKS } from "./core-tasks";
+import { anchorDates } from "./anchors";
 import { addDays } from "./dates";
 import { LIBRARY_TASKS } from "./library-tasks";
 import { StateCode } from "../state-law";
@@ -197,12 +198,7 @@ function draftFrom(t: TaskTemplate): Draft {
 function buildContext(input: PlanInput): Context {
   const { move, answers } = input;
   const state = stateRuleFor(move.state, input.stateRules);
-  const leaseEnd = answers.find((a) => a.question === "lease_end");
-  const anchors: Record<TaskAnchor, string> = {
-    moving_day: move.movingDay,
-    lease_end: leaseEnd && !leaseEnd.notStated ? leaseEnd.value : move.movingDay,
-    move_out: move.moveOut ?? move.movingDay,
-  };
+  const anchors = anchorDates(move, answers);
   return {
     move,
     state,

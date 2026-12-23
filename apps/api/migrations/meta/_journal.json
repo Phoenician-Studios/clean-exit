@@ -22,6 +22,13 @@
       "when": 1798001831320,
       "tag": "0002_lease_terms_change",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798028644723,
+      "tag": "0003_task_template_unique",
+      "breakpoints": true
     }
   ]
 }

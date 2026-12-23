@@ -10,6 +10,7 @@ export * from "./load-failed";
 export * from "./loading-state";
 export * from "./radio";
 export * from "./task-row";
+export * from "./text-area";
 export * from "./text-field";
 export * from "./toast";
 export * from "./tokens";

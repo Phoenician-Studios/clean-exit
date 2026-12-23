@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import {
   ChannelKind,
   ReminderStatus,
@@ -54,6 +54,9 @@ export const task = sqliteTable(
       sql`(${t.origin} = 'custom' AND ${t.templateId} IS NULL) OR (${t.origin} <> 'custom' AND ${t.templateId} IS NOT NULL)`,
     ),
     index("task_move_due_idx").on(t.moveId, t.dueDate),
+    // A template's Task appears at most once in a Plan. Custom Tasks have no template, and
+    // SQLite lets any number of rows share a null.
+    uniqueIndex("task_move_template_idx").on(t.moveId, t.templateId),
   ],
 );
 

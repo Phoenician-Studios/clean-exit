@@ -1,7 +1,9 @@
-import { SKIP_REASON_MAX_LENGTH, type PlanTask } from "@clean-exit/shared";
+import { SKIP_REASON_MAX_LENGTH, type CustomTaskFields, type PlanTask } from "@clean-exit/shared";
 import { useState, type FormEvent } from "react";
 import { Button, Dialog, TextField } from "../ui";
+import { draftFromTask } from "./add-task";
 import { suggestedSnoozeDate } from "./model";
+import { TaskFieldsForm } from "./task-fields-form";
 
 /** Asks whether to skip a Task, with an optional reason. */
 export function SkipDialog({
@@ -136,5 +138,70 @@ function FormButtons({ submitLabel, onCancel }: { submitLabel: string; onCancel:
       </Button>
       <Button type="submit">{submitLabel}</Button>
     </div>
+  );
+}
+
+/** Edits a Task the Renter wrote: its title, date and notes. */
+export function EditDialog({
+  task,
+  today,
+  onCancel,
+  onSave,
+}: {
+  task: PlanTask | null;
+  today: string;
+  onCancel: () => void;
+  onSave: (fields: CustomTaskFields) => void;
+}) {
+  return (
+    <Dialog open={task !== null} onClose={onCancel} title="Edit task">
+      {/* Keyed by task, so each opening starts from that Task as saved. */}
+      {task && (
+        <TaskFieldsForm
+          key={task.id}
+          initial={draftFromTask(task)}
+          today={today}
+          submitLabel="Save task"
+          busy={false}
+          onSubmit={onSave}
+          extraActions={
+            <Button variant="secondary" onClick={onCancel}>
+              Cancel
+            </Button>
+          }
+        />
+      )}
+    </Dialog>
+  );
+}
+
+/** Asks before deleting a Task the Renter added. */
+export function DeleteDialog({
+  task,
+  onCancel,
+  onDelete,
+}: {
+  task: PlanTask | null;
+  onCancel: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <Dialog
+      open={task !== null}
+      onClose={onCancel}
+      title={task ? `Delete "${task.title}"?` : "Delete task"}
+      actions={
+        <>
+          <Button variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={onDelete}>
+            Delete task
+          </Button>
+        </>
+      }
+    >
+      <p>It leaves your plan for good. To keep it but stop counting it, skip it instead.</p>
+    </Dialog>
   );
 }

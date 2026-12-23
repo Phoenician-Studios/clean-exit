@@ -7,7 +7,7 @@ import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
 import { useCurrentMove } from "../move/use-current-move";
 import { fetchPlan } from "../plan/api";
-import { planQueryKey } from "../plan/use-task-changes";
+import { planQueryKey } from "../plan/query-keys";
 import { useRenterToday } from "../plan/use-renter-today";
 import { buttonClass, Card, EmptyState, LoadFailed, LoadingState } from "../ui";
 import { formatDate } from "../ui/format";

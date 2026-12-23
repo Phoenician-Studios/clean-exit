@@ -7,6 +7,7 @@ import { depositRoutes } from "./deposit/routes";
 import { leaseRoutes } from "./lease/routes";
 import { moveRoutes } from "./moves/routes";
 import { planRoutes } from "./plan/routes";
+import { libraryRoutes } from "./plan/library-routes";
 import { testSignIn } from "./test-sign-in/route";
 
 // Version 1 of the API. Routes are added here and served under /api/v1.
@@ -26,6 +27,7 @@ v1.route("/test", testSignIn);
 v1.route("/moves", moveRoutes);
 v1.route("/", planRoutes);
 v1.route("/", leaseRoutes);
+v1.route("/", libraryRoutes);
 v1.route("/", depositRoutes);
 
 // The Worker's app. Logging and error handling sit on the outer app, so every
