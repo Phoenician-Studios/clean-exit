@@ -77,7 +77,7 @@ export function currentDrafts(
 
 export type DraftResult =
   | { kind: "answer"; answer: LeaseAnswer }
-  /** Nothing entered: the question stays unanswered. */
+  /** Nothing entered on a question with no saved answer: it stays unanswered. */
   | { kind: "blank" }
   | { kind: "invalid"; message: string };
 
@@ -116,11 +116,15 @@ function rawValue(question: Question, draft: Draft): unknown {
   }
 }
 
+/** Shown when a Renter empties a question that already has a saved answer. */
+export const CLEARED_MESSAGE = "Enter an answer, or tick My lease doesn't say.";
+
 /**
  * Turns a draft into the answer to save, checked with the same shared schema the API uses,
- * so the screen and the API can't disagree about what's valid.
+ * so the screen and the API can't disagree about what's valid. A saved answer can be changed
+ * but not emptied: saving would quietly keep the old value, so emptying one is invalid.
  */
-export function toAnswer(question: Question, draft: Draft): DraftResult {
+export function toAnswer(question: Question, draft: Draft, answered = false): DraftResult {
   if (draft.notStated) {
     return {
       kind: "answer",
@@ -128,7 +132,9 @@ export function toAnswer(question: Question, draft: Draft): DraftResult {
     };
   }
   const value = rawValue(question, draft);
-  if (value === undefined) return { kind: "blank" };
+  if (value === undefined) {
+    return answered ? { kind: "invalid", message: CLEARED_MESSAGE } : { kind: "blank" };
+  }
   const parsed = LeaseAnswer.safeParse({ question: question.key, notStated: false, value });
   return parsed.success
     ? { kind: "answer", answer: parsed.data }
@@ -142,13 +148,14 @@ export function toAnswer(question: Question, draft: Draft): DraftResult {
 export function collectAnswers(
   questions: readonly Question[],
   drafts: Readonly<Record<LeaseQuestionKey, Draft>>,
+  answered: ReadonlySet<LeaseQuestionKey>,
 ):
   | { ok: true; answers: LeaseAnswer[] }
   | { ok: false; errors: Partial<Record<LeaseQuestionKey, string>> } {
   const answers: LeaseAnswer[] = [];
   const errors: Partial<Record<LeaseQuestionKey, string>> = {};
   for (const question of questions) {
-    const result = toAnswer(question, drafts[question.key]);
+    const result = toAnswer(question, drafts[question.key], answered.has(question.key));
     if (result.kind === "answer") answers.push(result.answer);
     if (result.kind === "invalid") errors[question.key] = result.message;
   }

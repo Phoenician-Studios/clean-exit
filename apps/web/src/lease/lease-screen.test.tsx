@@ -246,6 +246,36 @@ describe("Lease Questions screen", () => {
     expect(within(deposit).getByRole<HTMLInputElement>("textbox").value).toBe("900");
   });
 
+  it("asks for an answer instead of quietly keeping one the Renter emptied", async () => {
+    const sent = mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/lease": leaseOk,
+    });
+    renderScreen();
+    const notice = await screen.findByRole("group", { name: /How many days' notice/ });
+    await userEvent.clear(within(notice).getByLabelText("Number of days"));
+    await userEvent.click(screen.getByRole("button", { name: "Save answers" }));
+    expect(within(notice).getByText("Enter an answer, or tick My lease doesn't say.")).toBeTruthy();
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps unsaved edits on screen when a refresh fails", async () => {
+    let fail = false;
+    mockApi({
+      "GET /api/v1/moves": movesOk,
+      "GET /api/v1/moves/move-1/lease": () => (fail ? json(500, { error: "internal" }) : leaseOk()),
+    });
+    const { client, container } = renderScreen();
+    const deposit = await screen.findByRole("group", { name: "How much is your deposit?" });
+    await userEvent.type(within(deposit).getByRole("textbox"), "900");
+
+    fail = true;
+    await act(() => client.invalidateQueries({ queryKey: ["lease", "move-1"] }));
+    expect(await screen.findByText(/We couldn't check for changes/)).toBeTruthy();
+    expect(within(deposit).getByRole<HTMLInputElement>("textbox").value).toBe("900");
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
   describe("on a phone", () => {
     it("asks one question at a time, saving each answer on Next", async () => {
       usePhoneWidth();

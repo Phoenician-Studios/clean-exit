@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEASE_QUESTIONS, type LeaseQuestionKey } from "@clean-exit/shared";
 import {
+  CLEARED_MESSAGE,
   collectAnswers,
   currentDrafts,
   draftFrom,
@@ -20,6 +21,13 @@ describe("toAnswer", () => {
     expect(answer("deposit", { notStated: true, text: "abc" })).toEqual({
       kind: "answer",
       answer: { question: "deposit", notStated: true, value: null },
+    });
+  });
+
+  it("won't empty a question that already has a saved answer", () => {
+    expect(toAnswer(question("deposit"), draft({ text: " " }), true)).toEqual({
+      kind: "invalid",
+      message: CLEARED_MESSAGE,
     });
   });
 
@@ -154,11 +162,15 @@ describe("collectAnswers", () => {
   >;
 
   it("returns the answered questions and skips blank ones", () => {
-    const result = collectAnswers(LEASE_QUESTIONS, {
-      ...drafts,
-      notice_days: draft({ text: "60" }),
-      walkthrough: draft({ notStated: true }),
-    });
+    const result = collectAnswers(
+      LEASE_QUESTIONS,
+      {
+        ...drafts,
+        notice_days: draft({ text: "60" }),
+        walkthrough: draft({ notStated: true }),
+      },
+      new Set(),
+    );
     expect(result).toEqual({
       ok: true,
       answers: [
@@ -169,12 +181,16 @@ describe("collectAnswers", () => {
   });
 
   it("returns an error for every invalid answer and nothing to save", () => {
-    const result = collectAnswers(LEASE_QUESTIONS, {
-      ...drafts,
-      notice_days: draft({ text: "60" }),
-      deposit: draft({ text: "lots" }),
-      lease_end: draft({ text: "soon" }),
-    });
+    const result = collectAnswers(
+      LEASE_QUESTIONS,
+      {
+        ...drafts,
+        notice_days: draft({ text: "60" }),
+        deposit: draft({ text: "lots" }),
+        lease_end: draft({ text: "soon" }),
+      },
+      new Set(),
+    );
     expect(result).toEqual({
       ok: false,
       errors: {
@@ -182,5 +198,14 @@ describe("collectAnswers", () => {
         deposit: "Enter an amount in dollars, like 1,250.",
       },
     });
+  });
+
+  it("refuses to save over a saved answer the Renter emptied", () => {
+    const result = collectAnswers(
+      LEASE_QUESTIONS,
+      { ...drafts, notice_days: draft({ text: "60" }) },
+      new Set(["notice_days", "deposit"] as const),
+    );
+    expect(result).toEqual({ ok: false, errors: { deposit: CLEARED_MESSAGE } });
   });
 });

@@ -40,6 +40,17 @@ export function LeaseScreen() {
   let content: ReactNode;
   if (isSignedOut(moves.error) || isSignedOut(lease.error)) {
     content = <SignedOut what="your lease questions" />;
+  } else if (move && lease.data) {
+    // A failed background refresh keeps the form, and the Renter's unsaved edits, on screen.
+    // Keyed by Move, so the edits start again for a different Move.
+    content = (
+      <LeaseQuestions
+        key={move.id}
+        moveId={move.id}
+        saved={lease.data.answers}
+        refreshFailed={moves.isError || lease.isError}
+      />
+    );
   } else if (moves.isError || lease.isError) {
     content = (
       <LoadFailed onRetry={() => void (moves.isError ? moves.refetch() : lease.refetch())}>
@@ -54,9 +65,6 @@ export function LeaseScreen() {
         The lease questions belong to a move, so they come right after move setup.
       </EmptyState>
     );
-  } else if (lease.data) {
-    // Keyed by Move, so the drafts start again from that Move's saved answers.
-    content = <LeaseQuestions key={move.id} moveId={move.id} saved={lease.data.answers} />;
   }
 
   return (
@@ -77,7 +85,14 @@ export function LeaseScreen() {
   );
 }
 
-function LeaseQuestions({ moveId, saved }: { moveId: string; saved: SavedLeaseAnswer[] }) {
+interface LeaseQuestionsProps {
+  moveId: string;
+  saved: SavedLeaseAnswer[];
+  /** A refresh failed, so the saved answers shown may be out of date. */
+  refreshFailed: boolean;
+}
+
+function LeaseQuestions({ moveId, saved, refreshFailed }: LeaseQuestionsProps) {
   const wide = useWideScreen();
   // Only what the Renter has changed and not saved yet. Everything else comes from the
   // latest saved answers, so a background refresh updates the questions they haven't touched.
@@ -85,6 +100,7 @@ function LeaseQuestions({ moveId, saved }: { moveId: string; saved: SavedLeaseAn
   const [errors, setErrors] = useState<Errors>({});
   const lease = useLeaseSave(moveId);
   const drafts = currentDrafts(LEASE_QUESTIONS, saved, edits);
+  const answered = new Set(saved.map((a) => a.question));
 
   const setDraft = (key: LeaseQuestionKey, draft: Draft) => {
     setEdits((current) => ({ ...current, [key]: draft }));
@@ -105,6 +121,7 @@ function LeaseQuestions({ moveId, saved }: { moveId: string; saved: SavedLeaseAn
   }
 
   const shared = {
+    answered,
     drafts,
     errors,
     setDraft,
@@ -113,10 +130,21 @@ function LeaseQuestions({ moveId, saved }: { moveId: string; saved: SavedLeaseAn
     saving: lease.saving,
     saveFailed: lease.failed,
   };
-  return wide ? <AllQuestions {...shared} /> : <OneAtATime {...shared} />;
+  return (
+    <div className="space-y-4">
+      {refreshFailed && (
+        <Banner tone="warning">
+          We couldn't check for changes to your answers. Your edits are still here.
+        </Banner>
+      )}
+      {wide ? <AllQuestions {...shared} /> : <OneAtATime {...shared} />}
+    </div>
+  );
 }
 
 interface LayoutProps {
+  /** Questions with a saved answer, which can be changed but not cleared. */
+  answered: ReadonlySet<LeaseQuestionKey>;
   drafts: Drafts;
   errors: Errors;
   setDraft: (key: LeaseQuestionKey, draft: Draft) => void;
@@ -128,6 +156,7 @@ interface LayoutProps {
 
 /** Desktop: every question on one page, saved together. */
 function AllQuestions({
+  answered,
   drafts,
   errors,
   setDraft,
@@ -146,7 +175,7 @@ function AllQuestions({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const result = collectAnswers(LEASE_QUESTIONS, drafts);
+    const result = collectAnswers(LEASE_QUESTIONS, drafts, answered);
     if (!result.ok) {
       setErrors(result.errors);
       setStatus("idle");
@@ -192,6 +221,7 @@ function AllQuestions({
 
 /** Phone: one question at a time. Next saves the question shown, if it has an answer. */
 function OneAtATime({
+  answered,
   drafts,
   errors,
   setDraft,
@@ -215,7 +245,7 @@ function OneAtATime({
 
   async function next(e: FormEvent) {
     e.preventDefault();
-    const result = toAnswer(question, drafts[question.key]);
+    const result = toAnswer(question, drafts[question.key], answered.has(question.key));
     if (result.kind === "invalid") {
       setErrors({ [question.key]: result.message });
       return;
