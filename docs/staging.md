@@ -36,7 +36,7 @@ Set these on the Worker under **Settings > Build**:
 | Preview builds  | Off. Previews would share the database |
 | Build variables | None                                   |
 
-Workers Builds keeps its own deploy credentials inside Cloudflare, so nothing about deploying is stored in this repo or in GitHub.
+Workers Builds keeps its own deploy credentials inside Cloudflare, so nothing about deploying is stored in this repo or in GitHub. The token it creates for itself can deploy Workers but can't touch D1, so the deploy script would stop at the first migration. Give that token D1 access once, in Cloudflare: **My Profile > API Tokens**, edit the token Workers Builds created (it's named after the Worker), and add **Account > D1 > Edit** for the Studio Artemis account. The token never leaves Cloudflare.
 
 ## Getting in
 
@@ -46,5 +46,6 @@ Open the address and sign in through Cloudflare Access. Once in, the app works a
 
 1. Create the D1 database `clean-exit-staging` in the dashboard and put its id in `env.staging` in `apps/api/wrangler.jsonc`.
 2. Under Workers & Pages, import the repository and enter the settings above. Name the Worker `clean-exit-staging`.
-3. Turn on Cloudflare Access for the Worker's workers.dev address (the Worker's **Settings > Domains & Routes**), allowing Clement only. This needs the account's free Zero Trust plan.
-4. Open the address signed out and check you get the Access sign-in.
+3. Add **Account > D1 > Edit** to the build token Workers Builds created, as described above, then retry the first build.
+4. Turn on Cloudflare Access for the Worker's workers.dev address (the Worker's **Settings > Domains & Routes**), allowing Clement only. This needs the account's free Zero Trust plan.
+5. Open the address signed out and check you get the Access sign-in.
