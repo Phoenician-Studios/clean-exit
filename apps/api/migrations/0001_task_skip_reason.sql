@@ -1,0 +1,1 @@
+ALTER TABLE `task` ADD `skip_reason` text;

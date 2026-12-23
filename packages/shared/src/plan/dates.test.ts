@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, daysBetween } from "./dates";
+import { addDays, addMonths, daysBetween, localDate } from "./dates";
 
 describe("addDays and daysBetween", () => {
   it("cross month and year ends", () => {
@@ -21,5 +21,22 @@ describe("addMonths", () => {
     ["2027-06-30", 0, "2027-06-30"],
   ])("%s plus %i months is %s", (date, months, expected) => {
     expect(addMonths(date, months)).toBe(expected);
+  });
+});
+
+describe("localDate", () => {
+  const instant = new Date("2027-03-01T03:30:00Z");
+
+  it("gives the date in the Renter's time zone, not in UTC", () => {
+    expect(localDate(instant, "America/Chicago")).toBe("2027-02-28");
+    expect(localDate(instant, "UTC")).toBe("2027-03-01");
+  });
+
+  it("handles a time zone ahead of UTC", () => {
+    expect(localDate(new Date("2027-12-31T20:00:00Z"), "Asia/Tokyo")).toBe("2028-01-01");
+  });
+
+  it("throws on a time zone that doesn't exist", () => {
+    expect(() => localDate(instant, "Mars/Olympus")).toThrow();
   });
 });

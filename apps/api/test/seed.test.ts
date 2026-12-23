@@ -40,13 +40,31 @@ describe("the seeded Renter", () => {
   });
 
   it("has about ten Tasks covering every status, with dates that match their offsets", async () => {
-    const tasks = await all<{ status: string; offset_days: number; due_date: string }>(
-      "SELECT status, offset_days, due_date FROM task WHERE move_id = 'seed-move'",
+    const tasks = await all<{
+      status: string;
+      offset_days: number;
+      due_date: string;
+      snoozed_until: string | null;
+      edited_by_renter: number;
+    }>(
+      "SELECT status, offset_days, due_date, snoozed_until, edited_by_renter FROM task WHERE move_id = 'seed-move'",
     );
     expect(tasks.length).toBeGreaterThanOrEqual(8);
     expect(new Set(tasks.map((t) => t.status))).toEqual(new Set(TaskStatus.options));
-    // Every anchor equals Moving Day in the seed, so each date is Moving Day plus the offset.
-    for (const t of tasks) expect(t.due_date).toBe(daysFromToday(45 + t.offset_days));
+    // Every anchor equals Moving Day in the seed, so each date is Moving Day plus the offset,
+    // except where the Renter snoozed a Task to a date of their own.
+    for (const t of tasks) {
+      if (t.status === "snoozed") {
+        expect(t.due_date).toBe(t.snoozed_until);
+        expect(t.edited_by_renter).toBe(1);
+      } else {
+        expect(t.due_date).toBe(daysFromToday(45 + t.offset_days));
+      }
+    }
+    // One open Task is already overdue, so the Plan has something to flag.
+    expect(tasks.filter((t) => t.status === "open" && t.due_date < daysFromToday(0))).toHaveLength(
+      1,
+    );
   });
 
   it("has one Reminder already due", async () => {

@@ -1,5 +1,5 @@
 import { TONE_CLASSES } from "../ui";
-import { PHASE_TONES, PHASES, type Phase } from "./model";
+import { PHASE_TONES, PHASES, type Phase } from "./phase";
 
 /** A Phase's name on a tint of its colour, with a dot of the full colour. */
 export function PhaseBadge({ phase }: { phase: Phase }) {

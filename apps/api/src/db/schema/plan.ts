@@ -36,7 +36,10 @@ export const task = sqliteTable(
     status: text("status", { enum: enumValues(TaskStatus) })
       .notNull()
       .default("open"),
+    /** The date the Renter snoozed it to. Snoozing also moves due_date there. */
     snoozedUntil: text("snoozed_until"),
+    /** Why the Renter skipped it, if they said. What the Renter wrote: never log it. */
+    skipReason: text("skip_reason"),
     /** True once the Renter has changed it, so a plan update never overwrites it. */
     editedByRenter: integer("edited_by_renter", { mode: "boolean" }).notNull().default(false),
     createdAt: setOnInsert(),

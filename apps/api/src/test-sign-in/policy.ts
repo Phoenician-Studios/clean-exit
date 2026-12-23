@@ -3,7 +3,7 @@ import type { Environment } from "../env";
 /** The Renter that seeds/dev-renter.sql creates, and the only one test sign-in signs in as. */
 export const SEEDED_RENTER_ID = "seed-renter";
 
-export const SESSION_COOKIE = "ce_session";
+export { SESSION_COOKIE } from "../auth/session";
 
 /** How long a test session lasts. */
 export const TEST_SESSION_DAYS = 7;

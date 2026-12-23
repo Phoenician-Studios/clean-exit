@@ -40,11 +40,21 @@ Check the API with `curl localhost:8787/api/v1/health`.
 
 The API stores everything in Cloudflare D1 (ADR 0007). The schema is Drizzle code in `apps/api/src/db/schema`, one file per area, and its SQL migrations are in `apps/api/migrations`. Locally and in tests, D1 runs inside Miniflare, so no Cloudflare account is needed.
 
-- `pnpm db:reset` gives you a fresh local database with every migration applied, the Texas State Facts, and the seeded Renter (`apps/api/seeds/dev-renter.sql`): a Texas Move 45 days out with Lease Answers, ten Tasks in every status, a due Reminder and an earlier closed Move with a Deposit case.
+- `pnpm db:reset` gives you a fresh local database with every migration applied, the Texas State Facts, and the seeded Renter (`apps/api/seeds/dev-renter.sql`): a Texas Move 45 days out with Lease Answers, eleven Tasks in every status (one of them overdue), a due Reminder and an earlier closed Move with a Deposit case.
 - `POST /api/v1/test/sign-in` signs you in as that Renter and sets a `ce_session` cookie. It works on local and staging only; anywhere else it answers 404.
 - After changing the schema, run `pnpm --filter @clean-exit/api db:generate` and commit the new migration with it. Never edit a migration that has been merged.
 
 Times are stored as ISO 8601 text in UTC and calendar dates as `YYYY-MM-DD`. Money is integer cents. Enums are checked by the database with the same values as the shared Zod schemas. The four Better Auth tables (`renter`, `session`, `account`, `verification`) keep the column types its Drizzle adapter expects, which means epoch-millisecond timestamps.
+
+## Plan screen
+
+`/plan` shows the signed-in Renter's current Move: overdue Tasks first, then every Task by week, with a filter by where each came from. A Renter can check a Task off, skip it with an optional reason, snooze it to a date they pick, or open its how-to. Changes show at once and save straight away through `PATCH /api/v1/tasks/:id`; if a save fails the Task goes back to how it was and the screen says so.
+
+Real sign-in comes with CE-32. Until then the screen offers "Sign in as the test Renter" in local development, after `pnpm db:reset`.
+
+## End-to-end tests
+
+`pnpm --filter @clean-exit/web e2e` resets the local database, starts `pnpm dev` and runs the Playwright tests in `apps/web/e2e` at a phone and a desktop size. They also run axe in the browser, where colour contrast can be measured. CE-26 will run them in CI.
 
 ## Commands
 
