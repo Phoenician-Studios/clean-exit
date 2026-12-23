@@ -6,3 +6,10 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - workerd
+
+# drizzle-kit still loads @esbuild-kit/esm-loader, whose core-utils pins esbuild 0.18, which
+# has the dev-server advisory GHSA-67mh-4wv8-2f99 (fixed in esbuild 0.25.0). core-utils only
+# calls esbuild's transform API, which 0.25 keeps, so point it at the copy drizzle-kit uses.
+# Drop this once drizzle-kit stops depending on @esbuild-kit.
+overrides:
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
