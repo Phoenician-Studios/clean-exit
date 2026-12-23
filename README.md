@@ -46,6 +46,10 @@ The API stores everything in Cloudflare D1 (ADR 0007). The schema is Drizzle cod
 
 Times are stored as ISO 8601 text in UTC and calendar dates as `YYYY-MM-DD`. Money is integer cents. Enums are checked by the database with the same values as the shared Zod schemas. The four Better Auth tables (`renter`, `session`, `account`, `verification`) keep the column types its Drizzle adapter expects, which means epoch-millisecond timestamps.
 
+## Today screen
+
+`/` is the Today screen: the countdown to Moving Day in the colour of the current Phase, overdue Tasks, and the next three Tasks to check off. It reads the same cached Plan as `/plan`, so a Task checked off here is done there too. Once a Move is past Moving Day it shows where the Deposit stands instead, from `GET /api/v1/moves/:id/deposit`. A Renter with more than one Move can switch with `?move=<id>`; the seed's closed Move shows a Deposit received in part.
+
 ## Plan screen
 
 `/plan` shows the signed-in Renter's current Move: overdue Tasks first, then every Task by week, with a filter by where each came from. A Renter can check a Task off, skip it with an optional reason, snooze it to a date they pick, or open its how-to. Changes show at once and save straight away through `PATCH /api/v1/tasks/:id`; if a save fails the Task goes back to how it was and the screen says so.

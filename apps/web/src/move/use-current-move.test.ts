@@ -19,6 +19,15 @@ describe("currentMove", () => {
     expect(currentMove(moves)?.id).toBe("newer");
   });
 
+  it("picks the Move the Renter chose, and ignores an id they don't have", () => {
+    const moves = [
+      { id: "closed", movingDay: "2026-06-01", status: "closed" as const },
+      { id: "soon", movingDay: "2027-04-01", status: "planning" as const },
+    ];
+    expect(currentMove(moves, "closed")?.id).toBe("closed");
+    expect(currentMove(moves, "someone-elses")?.id).toBe("soon");
+  });
+
   it("has nothing to pick without Moves", () => {
     expect(currentMove([])).toBeUndefined();
   });
