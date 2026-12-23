@@ -56,6 +56,15 @@ Real sign-in comes with CE-32. Until then the screen offers "Sign in as the test
 
 `pnpm --filter @clean-exit/web e2e` resets the local database, starts `pnpm dev` and runs the Playwright tests in `apps/web/e2e` at a phone and a desktop size. They also run axe in the browser, where colour contrast can be measured. CE-26 will run them in CI.
 
+## Background jobs
+
+Work that has to happen later, such as sending a Reminder, goes in the `job` table. The Worker's cron trigger runs every 5 minutes, claims up to 50 jobs that are due (including any a missed run left behind), runs them and writes back the results. A job that throws is tried again after 5, 15, 45 and 135 minutes, and is marked failed with its last error after the fifth attempt. Each job logs one line with its id, kind, attempt, status and duration.
+
+- To add a kind of job, write it with `defineJob` (a kind, a payload parser such as a shared Zod schema, and a `run` function) next to the feature it belongs to, and list it in `apps/api/src/jobs/kinds.ts`.
+- Queue one with `enqueueJob`, giving a run-at time and an idempotency key that names the work, such as `reminder:<id>`. Queueing the same key twice does nothing.
+- Jobs run at least once, so `run` must be safe to repeat. Throw errors that name ids, never what a Renter wrote.
+- With `pnpm dev` running, `curl http://localhost:8787/__scheduled` triggers a cron run by hand.
+
 ## Commands
 
 | Command          | What it does                                              |
