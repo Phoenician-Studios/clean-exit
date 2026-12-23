@@ -9,6 +9,7 @@ import {
   EmptyState,
   focusRing,
   TaskRow,
+  TextArea,
   TextField,
   TONE_CLASSES,
   TONES,
@@ -128,6 +129,7 @@ function Examples() {
             defaultValue="12OO"
             error="Enter an amount, for example 1200."
           />
+          <TextArea label="Notes (optional)" hint="Only you see these." />
         </div>
       </Example>
 

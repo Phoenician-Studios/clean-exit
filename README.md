@@ -52,6 +52,8 @@ Times are stored as ISO 8601 text in UTC and calendar dates as `YYYY-MM-DD`. Mon
 
 Real sign-in comes with CE-32. Until then the screen offers "Sign in as the test Renter" in local development, after `pnpm db:reset`.
 
+`/plan/add` adds a Task. The Renter can write their own (a title, a date and optional notes) or pick from the library of Tasks that only some moves need, each dated for their Move with a suggestion they can change. `GET /api/v1/moves/:id/library` lists the library and marks what's already in the Plan, and `POST /api/v1/moves/:id/tasks` adds one; a Library Task can only be in a Plan once, which a unique index enforces. Back on the Plan, the Renter can edit the Tasks they wrote (`PATCH` with `action: "edit"`) and delete any Task they added (`DELETE /api/v1/tasks/:id`). Core Tasks and Tasks from the lease rules can be skipped but not deleted.
+
 ## Lease Questions
 
 `/lease` asks the six Lease Questions from `packages/shared/src/lease/questions.ts`. On a phone it shows one at a time and saves each answer on Next; on a desktop it shows all six and saves them together. Every question has "My lease doesn't say", saved as not stated rather than left blank, and a question left blank simply stays unanswered. The screen checks answers with the same shared `LeaseAnswer` schema the API uses.

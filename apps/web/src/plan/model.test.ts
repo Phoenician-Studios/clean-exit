@@ -123,4 +123,22 @@ describe("withChange", () => {
       editedByRenter: true,
     });
   });
+
+  it("edits a Task's title, date and notes, and clears notes left out", () => {
+    const own = { ...open, origin: "custom" as const };
+    expect(
+      withChange(own, {
+        action: "edit",
+        title: "Return keys",
+        dueDate: "2027-03-08",
+        notes: "Desk",
+      }),
+    ).toMatchObject({
+      title: "Return keys",
+      dueDate: "2027-03-08",
+      howTo: "Desk",
+      editedByRenter: true,
+    });
+    expect(withChange(own, { action: "edit", title: "T", dueDate: "2027-03-05" }).howTo).toBe("");
+  });
 });

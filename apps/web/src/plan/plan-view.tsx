@@ -6,7 +6,7 @@ import { Banner, Button, focusRing } from "../ui";
 import { plural } from "../ui/format";
 import { filterByOrigin, groupByWeek, progress, splitOverdue } from "./model";
 import { PlanTaskItem } from "./plan-task";
-import { SkipDialog, SnoozeDialog } from "./task-dialogs";
+import { DeleteDialog, EditDialog, SkipDialog, SnoozeDialog } from "./task-dialogs";
 import { useRenterToday } from "./use-renter-today";
 
 const ORIGIN_LABELS: Record<TaskOrigin, string> = {
@@ -22,13 +22,23 @@ export interface PlanViewProps {
   saveFailed: boolean;
   onDismissFailure: () => void;
   onChange: (task: PlanTask, change: TaskChange) => void;
+  onDelete: (task: PlanTask) => void;
 }
 
 /** A loaded Plan: overdue Tasks first, then every Task grouped by week, with a filter. */
-export function PlanView({ plan, saving, saveFailed, onDismissFailure, onChange }: PlanViewProps) {
+export function PlanView({
+  plan,
+  saving,
+  saveFailed,
+  onDismissFailure,
+  onChange,
+  onDelete,
+}: PlanViewProps) {
   const [origins, setOrigins] = useState<ReadonlySet<TaskOrigin>>(new Set());
   const [skipping, setSkipping] = useState<PlanTask | null>(null);
   const [snoozing, setSnoozing] = useState<PlanTask | null>(null);
+  const [editing, setEditing] = useState<PlanTask | null>(null);
+  const [deleting, setDeleting] = useState<PlanTask | null>(null);
   const filterId = useId();
   const today = useRenterToday(plan.timeZone);
 
@@ -54,6 +64,8 @@ export function PlanView({ plan, saving, saveFailed, onDismissFailure, onChange 
         onChange={(change) => onChange(task, change)}
         onSkip={() => setSkipping(task)}
         onSnooze={() => setSnoozing(task)}
+        onEdit={() => setEditing(task)}
+        onDelete={() => setDeleting(task)}
       />
     </li>
   );
@@ -148,6 +160,23 @@ export function PlanView({ plan, saving, saveFailed, onDismissFailure, onChange 
         onSnooze={(until) => {
           if (snoozing) onChange(snoozing, { action: "snooze", until });
           setSnoozing(null);
+        }}
+      />
+      <EditDialog
+        task={editing}
+        today={today}
+        onCancel={() => setEditing(null)}
+        onSave={(fields) => {
+          if (editing) onChange(editing, { action: "edit", ...fields });
+          setEditing(null);
+        }}
+      />
+      <DeleteDialog
+        task={deleting}
+        onCancel={() => setDeleting(null)}
+        onDelete={() => {
+          if (deleting) onDelete(deleting);
+          setDeleting(null);
         }}
       />
     </div>

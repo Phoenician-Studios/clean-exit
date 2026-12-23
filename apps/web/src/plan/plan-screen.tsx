@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListChecks } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { SignedOut } from "../account/signed-out";
 import { isSignedOut } from "../api";
 import { useCurrentMove } from "../move/use-current-move";
-import { EmptyState, LoadFailed, LoadingState } from "../ui";
+import { buttonClass, EmptyState, LoadFailed, LoadingState } from "../ui";
 import { fetchPlan } from "./api";
 import { PlanView } from "./plan-view";
-import { planQueryKey, useTaskChanges } from "./use-task-changes";
+import { planQueryKey } from "./query-keys";
+import { useTaskChanges } from "./use-task-changes";
 
 /** The Plan screen: loads the Renter's current Move and shows its Plan. */
 export function PlanScreen() {
@@ -42,8 +44,17 @@ export function PlanScreen() {
     );
   } else if (plan.data && plan.data.tasks.length === 0) {
     content = (
-      <EmptyState icon={ListChecks} tone="violet" title="Your plan has no tasks yet">
-        Answer the lease questions and your tasks will appear here.
+      <EmptyState
+        icon={ListChecks}
+        tone="violet"
+        title="Your plan has no tasks yet"
+        action={
+          <Link to="/plan/add" className={buttonClass()}>
+            Add a task
+          </Link>
+        }
+      >
+        Answer the lease questions and your tasks will appear here, or add your own.
       </EmptyState>
     );
   } else if (plan.data) {
@@ -54,13 +65,21 @@ export function PlanScreen() {
         saveFailed={changes.failed}
         onDismissFailure={changes.dismissFailure}
         onChange={changes.save}
+        onDelete={changes.remove}
       />
     );
   }
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-4 md:p-8">
-      <h1 className="text-2xl font-semibold md:text-3xl">Your plan</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold md:text-3xl">Your plan</h1>
+        {move && plan.data && plan.data.tasks.length > 0 && (
+          <Link to="/plan/add" className={buttonClass("secondary")}>
+            Add a task
+          </Link>
+        )}
+      </div>
       {content}
     </main>
   );

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `task_move_template_idx` ON `task` (`move_id`,`template_id`);
